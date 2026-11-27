@@ -114,6 +114,7 @@ button.lt-tile[aria-pressed="true"] { border-color: var(--lt-orange); box-shadow
 .lt-table td.lt-key { white-space: nowrap; color: var(--color-fg-muted); }
 .lt-table td.lt-wide { min-width: 14rem; }
 .lt-sub { display: block; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.lt-solped { font-variant-numeric: tabular-nums; margin-top: 2px; }
 .lt-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 3px 10px; border-radius: 8px; white-space: nowrap; border: 1px solid currentColor; }
 .lt-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .lt-pill[data-s="Vencida"] { color: var(--color-bad); }
@@ -236,14 +237,14 @@ button.lt-tile[aria-pressed="true"] { border-color: var(--lt-orange); box-shadow
           </select>
         </label>
         <label class="lt-field" for="f-q-act">Buscar
-          <input id="f-q-act" type="search" placeholder="Detalle, proyecto, plaza…">
+          <input id="f-q-act" type="search" placeholder="Detalle, SOLPED, proyecto…">
         </label>
       </div>
       <div class="lt-tablebox">
         <table class="lt-table" id="tb-activas" data-source="procesos" data-row-key="clave">
           <thead><tr>
             <th data-field="clave">#</th>
-            <th data-field="detalle">Detalle</th>
+            <th data-field="detalle">Detalle / SOLPED</th>
             <th data-field="proyecto" class="lt-hide-sm">Proyecto</th>
             <th data-field="asignada">Asig.</th>
             <th data-field="estado">Estado</th>
@@ -289,7 +290,7 @@ button.lt-tile[aria-pressed="true"] { border-color: var(--lt-orange); box-shadow
           <thead><tr>
             <th data-field="clave">#</th>
             <th data-field="tipo">Tipo</th>
-            <th data-field="detalle">Detalle</th>
+            <th data-field="detalle">Detalle / SOLPED</th>
             <th data-field="proyecto" class="lt-hide-sm">Proyecto</th>
             <th data-field="estado_anterior" class="lt-hide-sm">Estado anterior</th>
             <th data-field="estado_nuevo">Estado nuevo</th>
@@ -380,7 +381,7 @@ button.lt-tile[aria-pressed="true"] { border-color: var(--lt-orange); box-shadow
         <table class="lt-table" id="tb-all" data-source="procesos" data-row-key="clave">
           <thead><tr>
             <th data-field="clave">#</th>
-            <th data-field="detalle">Detalle</th>
+            <th data-field="detalle">Detalle / SOLPED</th>
             <th data-field="proyecto" class="lt-hide-sm">Proyecto</th>
             <th data-field="asignada">Asig.</th>
             <th data-field="estado">Estado</th>
@@ -570,6 +571,18 @@ dash.calc('por_categoria', {
     c.appendChild(sp);
     return c;
   };
+  /* Detalle con el número de SOLPED debajo */
+  let solpedMap = null;
+  const solpedDe = (clave) => {
+    if (!solpedMap) solpedMap = new Map((dash.data('procesos').data || []).map((r) => [r.clave, r.solped]));
+    return solpedMap.get(clave) || '';
+  };
+  const txtSolped = (v) => (v && !/^sin/i.test(v) ? 'SOLPED ' + v : 'Sin SOLPED');
+  const detCell = (tr, r, solped) => {
+    const c = td(tr, r.detalle, 'lt-wide');
+    const s = document.createElement('span'); s.className = 'lt-sub lt-solped'; s.textContent = txtSolped(solped ?? r.solped);
+    c.appendChild(s); return c;
+  };
   const pill = (cell, s) => { cell.textContent = ''; const p = document.createElement('span'); p.className = 'lt-pill'; p.dataset.s = s; p.textContent = s; cell.appendChild(p); };
   const empty = (tbody, cols, msg) => { const tr = document.createElement('tr'); const c = td(tr, msg, 'lt-empty'); c.colSpan = cols; tbody.appendChild(tr); };
   const setOptions = (sel, values, allLabel) => {
@@ -751,7 +764,7 @@ dash.calc('por_categoria', {
     rows.forEach((r) => {
       const tr = document.createElement('tr');
       td(tr, r.clave, 'lt-key');
-      td(tr, r.detalle, 'lt-wide');
+      detCell(tr, r);
       td(tr, r.proyecto, 'lt-hide-sm');
       td(tr, r.asignada);
       estCell(tr, r.estado);
@@ -779,7 +792,7 @@ dash.calc('por_categoria', {
     rows.forEach((r) => {
       const tr = document.createElement('tr'); tr.dataset.key = enc(r.semana) + ',' + enc(r.clave);
       td(tr, r.clave, 'lt-key'); pill(td(tr, ''), r.tipo);
-      td(tr, r.detalle, 'lt-wide'); td(tr, r.proyecto, 'lt-hide-sm');
+      detCell(tr, r, solpedDe(r.clave)); td(tr, r.proyecto, 'lt-hide-sm');
       estCell(tr, r.estado_anterior, 'lt-hide-sm'); estCell(tr, r.estado_nuevo);
       tb.appendChild(tr);
     });
@@ -814,7 +827,7 @@ dash.calc('por_categoria', {
     if (!shown.length) empty(tb, 7, 'Ningún proceso coincide con la búsqueda.');
     shown.forEach((r) => {
       const tr = document.createElement('tr');
-      td(tr, r.clave, 'lt-key'); td(tr, r.detalle, 'lt-wide'); td(tr, r.proyecto, 'lt-hide-sm'); td(tr, r.asignada);
+      td(tr, r.clave, 'lt-key'); detCell(tr, r); td(tr, r.proyecto, 'lt-hide-sm'); td(tr, r.asignada);
       estCell(tr, r.estado); td(tr, r.proveedor || '—', 'lt-hide-sm'); td(tr, fmtFecha(r.fecha_adjudicacion), 'lt-num lt-hide-sm');
       tb.appendChild(tr);
     });
@@ -842,7 +855,7 @@ dash.calc('por_categoria', {
         td(tr, r.proyecto);
         const c = td(tr, r.tarea_plan, 'lt-wide');
         const sub = document.createElement('span'); sub.className = 'lt-sub';
-        sub.textContent = r.detalle_informe ? 'Informe: ' + r.detalle_informe + ' · ' + r.estado_informe : (r.nota || 'Sin proceso en el informe');
+        sub.textContent = r.detalle_informe ? 'Informe: ' + r.detalle_informe + ' · ' + txtSolped(solpedDe(r.clave_informe)) + ' · ' + r.estado_informe : (r.nota || 'Sin proceso en el informe');
         c.appendChild(sub);
         if (r.nota && r.detalle_informe) { const n2 = document.createElement('span'); n2.className = 'lt-sub'; n2.textContent = r.nota; c.appendChild(n2); }
         td(tr, r.clave_informe || '—', 'lt-key');
