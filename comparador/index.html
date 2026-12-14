@@ -174,9 +174,11 @@ footer{color:var(--mut);font-size:12px;padding:24px 0}
    <label>Provincia<select id="fp"></select></label>
    <label>Obra (orden SAP)<select id="fo"></select></label>
    <label>Área<select id="fa"></select></label>
+   <label>Desde el año<select id="fy0"></select></label>
+   <label>Hasta el año<select id="fy1"></select></label>
   </div>
   <div class="chips" id="chips" aria-label="Tipo de cambio"></div>
-  <p class="muted" style="margin-top:8px">Los filtros y el tipo de cambio se aplican a los gráficos y a la tabla. Los totales de arriba usan solo provincia, obra y área.</p>
+  <p class="muted" style="margin-top:8px">Los años recortan todo a los meses de ese período: totales, gráficos y tabla. El tipo de cambio se aplica a los gráficos y a la tabla.</p>
  </div>
 
  <div class="card">
@@ -193,8 +195,6 @@ footer{color:var(--mut);font-size:12px;padding:24px 0}
  <div class="card">
   <h2>Curva mensual</h2>
   <div class="filters" style="margin-top:16px">
-   <label>Desde<select id="y0"></select></label>
-   <label>Hasta<select id="y1"></select></label>
    <label>Ver<select id="cm"><option value="m">Mes a mes</option><option value="c">Acumulado</option></select></label>
   </div>
   <div class="legend"><span><i style="background:var(--old)"></i>Versión anterior</span><span><i style="background:var(--new)"></i>Versión nueva</span></div>
@@ -252,7 +252,7 @@ const money=n=>(n<0?'−':'')+'$ '+Math.abs(Math.round(n)).toLocaleString('es-AR
 const signed=n=>(Math.round(n)>0?'+':'')+money(n);
 const short=n=>{const a=Math.abs(n),s=n<0?'−':'';return a>=1e9?s+'$ '+(a/1e9).toLocaleString('es-AR',{maximumFractionDigits:1})+' mil M':a>=1e6?s+'$ '+(a/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+' M':money(n)};
 
-let versions={},cacIndex=null,results=[],others=[],shown=[],sortK='d',sortDir=-1,page=0,typeF='',source='';
+let yrRange=[0,9999],allYears=[0,9999],versions={},cacIndex=null,results=[],others=[],shown=[],sortK='d',sortDir=-1,page=0,typeF='',source='';
 
 /* ---------- lectura ---------- */
 // Convierte texto de monto a número. Soporta "$ 1.234.567", "1.234,56", "(1.234)", "-$ 1.234" y números ya numéricos.
@@ -403,6 +403,9 @@ function status(html,isErr){$('status').innerHTML=html;$('status').style.color=i
 
 /* ---------- comparación ---------- */
 function fillFilters(){
+  const ys=[...new Set(Object.values(versions).flatMap(v=>[...v.lines.values()].flatMap(x=>[...x.m.keys()].map(o=>Math.floor(o/12)))))].sort((p,q)=>p-q);
+  const o=ys.map(y=>`<option>${y}</option>`).join('');$('fy0').innerHTML=o;$('fy1').innerHTML=o;
+  if(ys.length){$('fy0').value=ys[0];$('fy1').value=ys.at(-1);allYears=[ys[0],ys.at(-1)]}
   const all=Object.values(versions).flatMap(v=>[...v.lines.values()]);
   const opts=(k)=>['<option value="">Todas</option>',...[...new Set(all.map(x=>String(x.info[k]??'').trim()).filter(Boolean))].sort((p,q)=>p.localeCompare(q,'es')).map(v=>`<option>${esc(v)}</option>`)].join('');
   $('fp').innerHTML=opts('Provincia');$('fo').innerHTML=opts('Denominación de Orden (SAP)');$('fa').innerHTML=opts('Área');
@@ -424,14 +427,17 @@ function compare(){
   $('adj')?.addEventListener('change',compare);
 
   results=[];others=[];
+  let Y0=+$('fy0').value||0,Y1=+$('fy1').value||9999;if(Y1<Y0)[Y0,Y1]=[Y1,Y0];
+  const inYr=o=>{const yy=Math.floor(o/12);return yy>=Y0&&yy<=Y1};yrRange=[Y0,Y1];
   for(const id of new Set([...A.lines.keys(),...B.lines.keys()])){
     const x=A.lines.get(id),y=B.lines.get(id);
-    const ma=new Map([...(x?.m||[])].map(([o,n])=>[o,n*fA])),mb=y?.m||new Map();
+    const ma=new Map([...(x?.m||[])].filter(([o])=>inYr(o)).map(([o,n])=>[o,n*fA])),mb=new Map([...(y?.m||[])].filter(([o])=>inYr(o)));
     const ords=[...new Set([...ma.keys(),...mb.keys()])].sort((p,q)=>p-q);
     const sum=m=>[...m.values()].reduce((s,n)=>s+n,0),sa=sum(ma),sb=sum(mb);
     const info=(y||x).info;
     const changed=!x||!y||ords.some(o=>Math.abs((ma.get(o)||0)-(mb.get(o)||0))>1);
     if(x&&y)for(const k of new Set([...Object.keys(x.info),...Object.keys(y.info)]))if(normInfo(x.info[k])!==normInfo(y.info[k]))others.push({tarea:info['Tarea Producción']||id,id,k,a:x.info[k],b:y.info[k]});
+    if(!ma.size&&!mb.size)continue; // sin montos en los años elegidos
     const tags=[];let shift=0;
     if(changed){
       if(!x)tags.push('Nueva');else if(!y)tags.push('Eliminada');else{
@@ -458,8 +464,8 @@ function render(){
   const ta=scope.reduce((s,r)=>s+r.sa,0),tb=scope.reduce((s,r)=>s+r.sb,0),d=tb-ta;
   const by=t=>ch.filter(r=>r.tags.includes(t));
   const post=by('Posterga'),adel=by('Adelanta');
-  const la=dmy($('a').value),lb=dmy($('b').value);
-  $('find').textContent=ch.length?`Entre ${la} y ${lb} cambiaron ${ch.length.toLocaleString('es-AR')} líneas: el plan ${Math.abs(d)<1?'mantiene su total':d>0?'sube '+short(d):'baja '+short(-d)} y ${post.length} líneas se postergan.`:`Entre ${la} y ${lb} no hay cambios en las líneas filtradas.`;
+  const la=dmy($('a').value),lb=dmy($('b').value),yl=(yrRange[0]>allYears[0]||yrRange[1]<allYears[1])?(yrRange[1]!==yrRange[0]?` (años ${yrRange[0]}–${yrRange[1]})`:` (año ${yrRange[0]})`):'';
+  $('find').textContent=ch.length?`Entre ${la} y ${lb}${yl} cambiaron ${ch.length.toLocaleString('es-AR')} líneas: el plan ${Math.abs(d)<1?'mantiene su total':d>0?'sube '+short(d):'baja '+short(-d)} y ${post.length===1?'1 línea se posterga':post.length+' líneas se postergan'}.`:`Entre ${la} y ${lb}${yl} no hay cambios en las líneas filtradas.`;
   const pct=ta?(d/ta*100).toLocaleString('es-AR',{maximumFractionDigits:1})+' %':'—';
   $('kpis').innerHTML=[
     ['Versión anterior · '+la,short(ta),money(ta)],
@@ -512,11 +518,7 @@ function drawCurve(){
   const all=[...new Set([...ma.keys(),...mb.keys()])].filter(o=>Math.abs(ma.get(o)||0)>=1||Math.abs(mb.get(o)||0)>=1).sort((p,q)=>p-q);
   const svg=$('csvg');
   if(!all.length){svg.innerHTML='';svg.setAttribute('height',40);$('cnote').textContent='Sin montos para mostrar.';curveData=null;return}
-  const years=[...new Set(all.map(o=>Math.floor(o/12)))];
-  const keep=(id,def)=>{const el=$(id),v=+el.value;el.innerHTML=years.map(y=>`<option>${y}</option>`).join('');el.value=years.includes(v)?v:def};
-  const nowY=new Date().getFullYear();
-  keep('y0',years.includes(nowY)?nowY:years[0]);keep('y1',years.at(-1));
-  let y0=+$('y0').value,y1=+$('y1').value;if(y1<y0)[y0,y1]=[y1,y0];
+  const y0=Math.max(yrRange[0],Math.floor(all[0]/12)),y1=Math.min(yrRange[1],Math.floor(all.at(-1)/12));
   const xs=[];for(let o=y0*12;o<=y1*12+11;o++)xs.push(o);
   const cum=$('cm').value==='c';let ca=0,cb=0;
   const pts=xs.map(o=>{const a=ma.get(o)||0,b=mb.get(o)||0;ca+=a;cb+=b;return {o,a:cum?ca:a,b:cum?cb:b,d:b-a}});
@@ -594,7 +596,8 @@ $('a').onchange=$('b').onchange=compare;
 $('fp').onchange=$('fo').onchange=$('fa').onchange=()=>{page=0;render()};
 $('q').oninput=()=>{page=0;draw()};
 $('gby').onchange=$('gm').onchange=drawWhere;
-$('y0').onchange=$('y1').onchange=$('cm').onchange=drawCurve;
+$('cm').onchange=drawCurve;
+$('fy0').onchange=$('fy1').onchange=compare;
 const ro=new ResizeObserver(()=>curveData&&drawCurve());ro.observe($('curve'));
 $('where').onclick=e=>{const b=e.target.closest('.wr');if(!b)return;const by=$('gby').value,k=b.dataset.k;
   if(by==='tag'){typeF=typeF===k?'':k;page=0;render();return}
