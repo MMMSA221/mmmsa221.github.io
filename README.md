@@ -30,7 +30,7 @@ Todo se publica con GitHub Pages bajo el mismo dominio, así que todas las pági
 | Archivo | Qué es |
 |---|---|
 | `index.html` | Login, recuperación y cambio de contraseña, y las tarjetas (lista `HERRAMIENTAS`). |
-| `sesion.js` | Sesión compartida. Cada herramienta lo incluye y llama a `ECI.exigir('<código>')`. |
+| `sesion.js` | Sesión compartida. Cada herramienta lo incluye y llama a `ECI.exigir('<código>')`, que además registra el uso. |
 | `eci.css` | Sistema visual común (barra, láminas, campos, botones). |
 | `sql/010_grupos.sql` | Grupos de acceso en Supabase (quién ve qué). |
 | `sql/020_entregas.sql` | Alta de la herramienta Entregas para los grupos `produccion` y `comercial`. |
@@ -41,6 +41,10 @@ Todo se publica con GitHub Pages bajo el mismo dominio, así que todas las pági
 | `entregas/` | Tablero de entregas de viviendas Natania: calendario, reporte por emprendimiento y año, y cambios entre cortes. |
 | `entregas/historial/` | Un archivo por export de Dynamics (`AAAA-MM-DD.json`) e `index.json` con la lista de cortes y su resumen. |
 | `docs/ACCESOS.md` | Cómo dar de alta personas, armar grupos y sumar herramientas. |
+| `sql/040_actividad.sql` | Registro de uso: tabla `admin.actividad` y funciones para registrar y leer. |
+| `actividad/` | Reporte de ingresos y uso (solo para los mails de `admin.lectores_actividad`). |
+| `docs/ACTIVIDAD.md` | Qué se registra, cómo se lee el reporte y cómo dar acceso. |
+| `BITACORA.md` | Cambios del hall, con fecha. |
 
 ### Actualizar Entregas de viviendas (mensual o trimestral)
 

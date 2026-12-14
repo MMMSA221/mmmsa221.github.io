@@ -43,7 +43,7 @@ body.fuera .plano text{display:none}
   <div class="eci-barra-in">
     <a class="eci-marca" href="/" aria-label="Grupo ECIPSA, inicio"><span class="g">GRUPO</span><span class="e"><b>E</b>CIPSA</span></a>
     <span class="eci-ruta">Herramientas del equipo</span>
-    <div class="eci-usuario" id="usr" hidden><span class="nombre" id="uNom"></span><button class="eci-link" id="bClave">Cambiar contraseña</button><button class="eci-link" id="bSalir">Salir</button></div>
+    <div class="eci-usuario" id="usr" hidden><span class="nombre" id="uNom"></span><a class="eci-link" id="bActividad" href="/actividad/" hidden>Actividad</a><button class="eci-link" id="bClave">Cambiar contraseña</button><button class="eci-link" id="bSalir">Salir</button></div>
   </div>
 </header>
 
@@ -154,14 +154,18 @@ function pintar() {
     if (!lote) return;
     const ok = puede(h);
     lote.classList.toggle('sin', !ok); t.classList.toggle('sin', !ok);
-    lote.onclick = ok ? function () { window.open(h.url, '_blank', 'noopener'); } : null;
+    lote.onclick = ok ? function () { abierta(h); window.open(h.url, '_blank', 'noopener'); } : null;
   });
   $('grid').querySelectorAll('.eci-lamina').forEach(function (li) {
+    const h = HERRAMIENTAS.find(function (x) { return x.letra === li.dataset.l; });
+    li.querySelector('a').addEventListener('click', function () { abierta(h); });
     const on = function (v) { return function () { marcar(v ? li.dataset.l : null); }; };
     li.addEventListener('mouseenter', on(true)); li.addEventListener('mouseleave', on(false));
     li.addEventListener('focusin', on(true)); li.addEventListener('focusout', on(false));
   });
 }
+// Qué herramienta abre cada cuenta desde el hall (para Loteos, que tiene su propio ingreso, es el único dato)
+function abierta(h) { if (h) ECI.registrar('abrir_herramienta', { herramienta: h.herr, seccion: 'Desde el hall', ya: true }); }
 function marcar(letra) {
   document.querySelectorAll('.lote').forEach(function (l) { const on = l.dataset.l === letra && !l.classList.contains('sin'); l.classList.toggle('on', on); document.querySelector('[data-t="' + l.dataset.l + '"]').classList.toggle('on', on); });
   document.querySelectorAll('.eci-lamina').forEach(function (li) { li.classList.toggle('activa', li.dataset.l === letra); });
@@ -171,8 +175,9 @@ document.querySelectorAll('.lote').forEach(function (l) {
   l.addEventListener('mouseleave', function () { marcar(null); });
 });
 
-async function entrar(s) {
+async function entrar(s, evento) {
   U = ECI.usuario(s);
+  if (evento) ECI.registrar(evento, { herramienta: 'hall', ya: true });   // registro de uso (sql/040_actividad.sql)
   $('uNom').textContent = U.nombre; $('rUsr').textContent = U.nombre;
   const volver = params.get('volver');
   if (volver && /^\/[^\/]/.test(volver)) { location.replace(volver); return; }   // solo rutas del mismo sitio
@@ -181,6 +186,8 @@ async function entrar(s) {
   if (params.get('sin')) msg('hMsg', 'err', 'Tu usuario no tiene acceso a ' + (NOMBRES[params.get('sin')] || 'esa herramienta') + '. Pedíselo al administrador.');
   if (!U.herramientas.length) msg('hMsg', 'err', 'Tu usuario todavía no tiene herramientas asignadas. Pedíselo al administrador.');
   try { history.replaceState(null, '', location.pathname); } catch (e) { }
+  // El enlace al reporte de actividad aparece solo para quien puede verlo (admin.lectores_actividad)
+  ECI.client.rpc('es_lector_actividad').then(function (r) { $('bActividad').hidden = !(r && r.data === true); }, function () { });
 }
 
 $('fLogin').addEventListener('submit', async function (e) {
@@ -191,7 +198,7 @@ $('fLogin').addEventListener('submit', async function (e) {
   const r = await ECI.client.auth.signInWithPassword({ email: mail, password: clave });
   $('bIngresar').disabled = false;
   if (r.error) { msg('lMsg', 'err', /invalid/i.test(r.error.message) ? 'Mail o contraseña incorrectos.' : 'No se pudo ingresar: ' + r.error.message); return; }
-  $('lClave').value = ''; entrar(r.data.session);
+  $('lClave').value = ''; entrar(r.data.session, 'ingreso');
 });
 $('bOlvide').onclick = async function () {
   const mail = $('lMail').value.trim().toLowerCase();
@@ -209,6 +216,7 @@ $('fClave').addEventListener('submit', async function (e) {
   const r = await ECI.client.auth.updateUser({ password: a });
   if (r.error) { msg('cMsg', 'err', 'No se pudo cambiar: ' + r.error.message); return; }
   $('c1').value = $('c2').value = '';
+  ECI.registrar('cambio_clave', { herramienta: 'hall', ya: true });
   const s = await ECI.sesion(); if (s) { await entrar(s); msg('hMsg', 'ok', 'Contraseña actualizada.'); }
 });
 $('bSalir').onclick = function () { ECI.salir(); };
@@ -222,7 +230,7 @@ ECI.client.auth.onAuthStateChange(function (ev, s) {
 (async function () {
   const s = await ECI.fresca();   // permisos vigentes, aunque se hayan cambiado los grupos con la sesión abierta
   if (recuperando || location.hash.indexOf('type=recovery') >= 0) return;
-  if (s) entrar(s); else { ver('vLogin'); $('lMail').focus(); }
+  if (s) entrar(s, 'visita'); else { ver('vLogin'); $('lMail').focus(); }
 })();
 </script>
 </body>

@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Actividad · Herramientas · Grupo ECIPSA</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M6 3h20l3 3v20l-3 3H6l-3-3V6z' fill='%2328283D'/><path d='M6 3h10v13H3V6z' fill='%23FB7520'/></svg>">
+<link rel="stylesheet" href="/eci.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/sesion.js"></script>
+<script>ECI.exigir('');   /* sesión obligatoria; esta página no se registra a sí misma */</script>
+<style>
+.hoja{max-width:1180px;margin:0 auto;padding:44px 24px 40px}
+h1{font-family:var(--tit);font-weight:800;font-size:clamp(36px,5vw,52px);line-height:1;letter-spacing:-.02em;color:var(--tinta);margin:0 0 12px}
+h2{font-family:var(--tit);font-weight:700;font-size:22px;color:var(--tinta);margin:0 0 4px}
+.bajada{margin:0 0 28px;font-size:16px;max-width:70ch}
+.nota{font-size:13px;color:var(--suave);margin:0 0 14px}
+.filtros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:14px;align-items:end;padding:18px 0;border-top:2px solid var(--tinta);border-bottom:1px solid var(--linea);margin-bottom:28px}
+.filtros .rap{display:flex;gap:4px;flex-wrap:wrap;grid-column:1/-1;margin-top:-4px}
+.chip{font:600 13px var(--cuerpo);border:1px solid var(--linea-fuerte);background:transparent;color:var(--tinta);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:34px}
+.chip[aria-pressed="true"]{background:var(--tinta);color:var(--hoja);border-color:var(--tinta)}
+@media (max-width:860px){.filtros{grid-template-columns:1fr 1fr}}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--linea);background:var(--hoja);margin-bottom:28px}
+.kpi{padding:18px 20px;border-right:1px solid var(--linea)}
+.kpi:last-child{border-right:0}
+.kpi span{display:block;font-size:13px;color:var(--suave)}
+.kpi b{display:block;font-family:var(--tit);font-weight:800;font-size:34px;line-height:1.1;color:var(--tinta);font-variant-numeric:tabular-nums}
+.kpi small{font-size:13px;color:var(--suave)}
+@media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--linea)}}
+.bloque{margin:0 0 40px}
+.graf{background:var(--hoja);border:1px solid var(--linea);padding:16px 16px 8px}
+.graf svg{display:block;width:100%;height:180px}
+.graf .bar{fill:var(--tinta)}
+.graf .bar:hover,.graf g:hover .bar{fill:var(--naranja)}
+.graf text{font:11px var(--cuerpo);fill:var(--suave)}
+.graf .eje{stroke:var(--linea);stroke-width:1}
+.tabla{width:100%;border-collapse:collapse;font-size:14px;background:var(--hoja)}
+.tabla th{font:600 12px var(--cuerpo);color:var(--suave);text-align:left;padding:10px 12px;border-bottom:2px solid var(--tinta);white-space:nowrap}
+.tabla td{padding:10px 12px;border-bottom:1px solid var(--linea);vertical-align:top;color:var(--texto)}
+.tabla td.n,.tabla th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabla tr.sin td{color:var(--suave)}
+.tabla .quien{color:var(--tinta);font-weight:600}
+.tabla .mail{display:block;font-size:12px;color:var(--suave)}
+.tabla button.persona{all:unset;cursor:pointer;color:var(--tinta);font-weight:600;text-decoration:underline;text-decoration-color:var(--linea-fuerte);text-underline-offset:3px}
+.tabla button.persona:focus-visible{outline:2px solid var(--naranja)}
+.scroll{overflow-x:auto;border:1px solid var(--linea)}
+.uso{display:flex;flex-wrap:wrap;gap:4px}
+.uso span{font-size:12px;border:1px solid var(--linea);border-radius:4px;padding:2px 6px;white-space:nowrap}
+.barra-mini{height:6px;background:var(--trama);border-radius:3px;min-width:80px;margin-top:6px}
+.barra-mini i{display:block;height:100%;background:var(--tinta);border-radius:3px}
+.cab{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.pie{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:10px 0;font-size:13px;color:var(--suave)}
+#estado{margin:0 0 20px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media (max-width:960px){.duo{grid-template-columns:minmax(0,1fr)}}
+.check{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--tinta);cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--naranja)}
+</style>
+</head>
+<body>
+<header class="eci-barra">
+  <div class="eci-barra-in">
+    <a class="eci-marca" href="/" aria-label="Grupo ECIPSA, inicio"><span class="g">GRUPO</span><span class="e"><b>E</b>CIPSA</span></a>
+    <span class="eci-ruta"><a href="/">Herramientas del equipo</a> / Actividad</span>
+    <div class="eci-usuario"><span class="nombre" id="uNom"></span><button class="eci-link" id="bSalir">Salir</button></div>
+  </div>
+</header>
+
+<main class="hoja">
+  <h1>Actividad</h1>
+  <p class="bajada">Quién entra al hall, qué herramientas abre y en qué secciones pasa el tiempo. El tiempo es de uso activo: pestaña visible y con movimiento en los últimos 5 minutos.</p>
+  <div id="estado" aria-live="polite"></div>
+
+  <div id="todo" hidden>
+    <form class="filtros" id="fFiltros" onsubmit="return false">
+      <label class="eci-campo">Desde<input type="date" id="fDesde"></label>
+      <label class="eci-campo">Hasta<input type="date" id="fHasta"></label>
+      <label class="eci-campo">Persona<select id="fPersona"><option value="">Todas</option></select></label>
+      <label class="eci-campo">Herramienta<select id="fHerr"><option value="">Todas</option></select></label>
+      <button class="eci-btn" id="bLimpiar" type="button">Limpiar</button>
+      <div class="rap" role="group" aria-label="Períodos rápidos">
+        <button type="button" class="chip" data-d="0">Hoy</button>
+        <button type="button" class="chip" data-d="6">7 días</button>
+        <button type="button" class="chip" data-d="29">30 días</button>
+        <button type="button" class="chip" data-d="89">90 días</button>
+      </div>
+    </form>
+
+    <section class="kpis" aria-label="Resumen del período">
+      <div class="kpi"><span>Cuentas que usaron el hall</span><b id="kCuentas">0</b><small id="kCuentasDe"></small></div>
+      <div class="kpi"><span>Ingresos con contraseña</span><b id="kIngresos">0</b><small id="kVisitas"></small></div>
+      <div class="kpi"><span>Herramientas abiertas</span><b id="kAbiertas">0</b><small id="kAbiertasDe"></small></div>
+      <div class="kpi"><span>Tiempo de uso activo</span><b id="kTiempo">0 h</b><small id="kTiempoProm"></small></div>
+    </section>
+
+    <section class="bloque">
+      <div class="cab"><div><h2>Personas activas por día</h2><p class="nota">Cuentas distintas con algún movimiento cada día.</p></div></div>
+      <div class="graf"><svg id="grafDias" role="img" aria-label="Personas activas por día"></svg></div>
+    </section>
+
+    <section class="bloque duo">
+      <div>
+        <h2>Por herramienta</h2>
+        <p class="nota">Loteos tiene su propio ingreso: acá figura solo cuando se abre desde el hall.</p>
+        <div class="scroll"><table class="tabla" id="tHerr"></table></div>
+      </div>
+      <div>
+        <h2>Secciones más miradas</h2>
+        <p class="nota">Pestañas o partes de cada herramienta, por tiempo de uso.</p>
+        <div class="scroll"><table class="tabla" id="tSecc"></table></div>
+      </div>
+    </section>
+
+    <section class="bloque">
+      <div class="cab">
+        <div><h2>Por cuenta</h2><p class="nota">El último ingreso sale de Supabase e incluye fechas anteriores a este registro.</p></div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <label class="check"><input type="checkbox" id="fSinUso"> Mostrar cuentas sin uso en el período</label>
+          <button class="eci-btn" id="bCsvCuentas" type="button">Descargar resumen</button>
+        </div>
+      </div>
+      <div class="scroll"><table class="tabla" id="tCuentas"></table></div>
+    </section>
+
+    <section class="bloque">
+      <div class="cab">
+        <div><h2>Registro</h2><p class="nota">Cada movimiento, del más reciente al más antiguo.</p></div>
+        <button class="eci-btn pri" id="bCsvRegistro" type="button">Descargar registro</button>
+      </div>
+      <div class="scroll"><table class="tabla" id="tRegistro"></table></div>
+      <div class="pie"><span id="pagInfo"></span><button class="eci-btn" id="pAnt" type="button">Anterior</button><button class="eci-btn" id="pSig" type="button">Siguiente</button></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const NOMBRES = { hall: 'Hall (inicio)', cabida: 'Análisis de Cabida', simulador: 'Simulación de Plan de Inversión', licitaciones: 'Licitaciones', loteos: 'Tablero de Loteos', entregas: 'Entregas de viviendas', comparador: 'Comparador de Plan de Inversión' };
+const EVENTOS = { ingreso: 'Ingresó con contraseña', visita: 'Abrió el hall', abrir_herramienta: 'Abrió desde el hall', abrir: 'Cargó la herramienta', seccion: 'Usó una sección', salir: 'Salió', cambio_clave: 'Cambió la contraseña' };
+const $ = function (id) { return document.getElementById(id); };
+const esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+const nomHerr = function (c) { return NOMBRES[c] || c; };
+const POR_PAG = 50;
+let CUENTAS = [], EVT = [], NOMBRE = {}, pag = 0, rango = null;
+
+function fechaISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function diaLocal(ts) { return fechaISO(new Date(ts)); }
+function fh(ts) { return ts ? new Date(ts).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''; }
+function dur(seg) {
+  seg = Math.round(seg || 0);
+  if (seg < 60) return seg ? seg + ' s' : '—';
+  const h = Math.floor(seg / 3600), m = Math.round((seg % 3600) / 60);
+  return h ? h + ' h ' + String(m).padStart(2, '0') + ' min' : m + ' min';
+}
+function hace(ts) {
+  if (!ts) return 'Nunca';
+  const d = Math.floor((Date.now() - new Date(ts)) / 86400000);
+  return d <= 0 ? 'Hoy' : d === 1 ? 'Ayer' : 'Hace ' + d + ' días';
+}
+function dispositivo(ua) {
+  ua = ua || '';
+  const tipo = /iPad|Tablet/i.test(ua) ? 'Tablet' : /Mobi|Android|iPhone/i.test(ua) ? 'Celular' : 'Computadora';
+  const nav = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+  return tipo + (nav ? ' · ' + nav : '');
+}
+function estado(tipo, t) { $('estado').innerHTML = t ? '<p class="eci-aviso ' + (tipo === 'err' ? 'error' : 'ok') + '">' + esc(t) + '</p>' : ''; }
+
+// ── Datos ──────────────────────────────────────────────────────────────────
+async function traerEventos(desde, hasta) {
+  const todos = [], TAM = 1000;
+  for (let i = 0; i < 100; i++) {
+    const r = await ECI.client.rpc('actividad_eventos', { p_desde: desde.toISOString(), p_hasta: hasta.toISOString() }).range(i * TAM, i * TAM + TAM - 1);
+    if (r.error) throw r.error;
+    todos.push.apply(todos, r.data || []);
+    if (!r.data || r.data.length < TAM) break;
+  }
+  return todos;
+}
+async function cargar() {
+  const d = $('fDesde').value, h = $('fHasta').value;
+  if (!d || !h) return;
+  const desde = new Date(d + 'T00:00:00'), hasta = new Date(h + 'T00:00:00'); hasta.setDate(hasta.getDate() + 1);
+  if (hasta <= desde) { estado('err', 'La fecha "Hasta" tiene que ser igual o posterior a "Desde".'); return; }
+  estado('ok', 'Cargando…');
+  try { EVT = await traerEventos(desde, hasta); rango = { desde: desde, hasta: hasta }; estado(); }
+  catch (e) { estado('err', 'No se pudo leer la actividad: ' + (e.message || e)); EVT = []; }
+  pag = 0; pintar();
+}
+function filtrados() {
+  const p = $('fPersona').value, hz = $('fHerr').value;
+  return EVT.filter(function (e) { return (!p || e.email === p) && (!hz || e.herramienta === hz); });
+}
+
+// ── Resumen ────────────────────────────────────────────────────────────────
+function pintar() {
+  const E = filtrados(), p = $('fPersona').value, hz = $('fHerr').value;
+  const personas = new Set(E.map(function (e) { return e.email; }));
+  const ingresos = E.filter(function (e) { return e.evento === 'ingreso'; }).length;
+  const visitas = E.filter(function (e) { return e.evento === 'visita'; }).length;
+  // Una apertura = la herramienta cargó (pasó el control de sesión). Loteos no lo informa: se toma el clic desde el hall.
+  const aperturas = E.filter(function (e) { return e.evento === 'abrir' || (e.evento === 'abrir_herramienta' && e.herramienta === 'loteos'); });
+  const seg = E.reduce(function (a, e) { return a + (e.evento === 'seccion' ? e.segundos || 0 : 0); }, 0);
+  const universo = p ? 1 : CUENTAS.filter(function (c) { return !hz || (c.herramientas || []).indexOf(hz) >= 0 || personas.has(c.email); }).length;
+  $('kCuentas').textContent = personas.size;
+  $('kCuentasDe').textContent = 'de ' + universo + (hz ? ' con acceso a ' + nomHerr(hz) : ' cuentas');
+  $('kIngresos').textContent = ingresos;
+  $('kVisitas').textContent = visitas + ' veces abrieron el hall con la sesión ya iniciada';
+  $('kAbiertas').textContent = aperturas.length;
+  $('kAbiertasDe').textContent = new Set(aperturas.map(function (e) { return e.herramienta; })).size + ' herramientas distintas';
+  $('kTiempo').textContent = seg < 3600 ? Math.round(seg / 60) + ' min' : (seg / 3600).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' h';
+  $('kTiempoProm').textContent = personas.size ? dur(seg / personas.size) + ' por persona' : '';
+  grafico(E); tablaHerr(E); tablaSecc(E); tablaCuentas(E); tablaRegistro(E);
+}
+
+function grafico(E) {
+  const svg = $('grafDias');
+  const dias = [];
+  for (let d = new Date(rango.desde); d < rango.hasta; d.setDate(d.getDate() + 1)) dias.push(fechaISO(d));
+  const porDia = {};
+  E.forEach(function (e) { const k = diaLocal(e.ts); (porDia[k] = porDia[k] || new Set()).add(e.email); });
+  const vals = dias.map(function (k) { return porDia[k] ? porDia[k].size : 0; });
+  const max = Math.max(1, Math.max.apply(null, vals));
+  const W = svg.clientWidth || 900, H = 180, izq = 28, abajo = 22, arriba = 10;
+  const ancho = (W - izq) / Math.max(1, dias.length), gap = Math.min(4, ancho * 0.25);
+  const y = function (v) { return arriba + (H - abajo - arriba) * (1 - v / max); };
+  const paso = Math.max(1, Math.ceil(dias.length / Math.floor((W - izq) / 70)));
+  let out = '<line class="eje" x1="' + izq + '" x2="' + W + '" y1="' + (H - abajo) + '" y2="' + (H - abajo) + '"/>';
+  out += '<text x="' + (izq - 6) + '" y="' + (y(max) + 4) + '" text-anchor="end">' + max + '</text><text x="' + (izq - 6) + '" y="' + (H - abajo + 4) + '" text-anchor="end">0</text>';
+  dias.forEach(function (k, i) {
+    const x = izq + i * ancho + gap / 2, v = vals[i], [a, m, d] = k.split('-');
+    out += '<g><title>' + d + '/' + m + '/' + a + ': ' + v + (v === 1 ? ' persona' : ' personas') + '</title>' +
+      '<rect class="bar" x="' + x.toFixed(1) + '" y="' + y(v).toFixed(1) + '" width="' + Math.max(1, ancho - gap).toFixed(1) + '" height="' + (H - abajo - y(v)).toFixed(1) + '" rx="1.5"/>' +
+      '<rect x="' + (izq + i * ancho).toFixed(1) + '" y="' + arriba + '" width="' + ancho.toFixed(1) + '" height="' + (H - abajo - arriba) + '" fill="transparent"/></g>';
+    if (i % paso === 0) out += '<text x="' + (x + (ancho - gap) / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + d + '/' + m + '</text>';
+  });
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.innerHTML = out;
+}
+
+function agrupar(E, clave) {
+  const m = new Map();
+  E.forEach(function (e) {
+    const k = clave(e); if (k == null) return;
+    let g = m.get(k); if (!g) { g = { personas: new Set(), abiertas: 0, seg: 0, ult: null }; m.set(k, g); }
+    g.personas.add(e.email);
+    if (e.evento === 'abrir' || (e.evento === 'abrir_herramienta' && e.herramienta === 'loteos')) g.abiertas++;
+    if (e.evento === 'seccion') g.seg += e.segundos || 0;
+    if (!g.ult || e.ts > g.ult) g.ult = e.ts;
+  });
+  return m;
+}
+function tablaHerr(E) {
+  const m = agrupar(E, function (e) { return e.herramienta; });
+  const filas = Array.from(m.entries()).sort(function (a, b) { return b[1].seg - a[1].seg || b[1].abiertas - a[1].abiertas; });
+  $('tHerr').innerHTML = '<thead><tr><th>Herramienta</th><th class="n">Personas</th><th class="n">Aperturas</th><th class="n">Tiempo</th><th>Último uso</th></tr></thead><tbody>' +
+    (filas.length ? filas.map(function (f) {
+      return '<tr><td class="quien">' + esc(nomHerr(f[0])) + '</td><td class="n">' + f[1].personas.size + '</td><td class="n">' + (f[0] === 'hall' ? '—' : f[1].abiertas) + '</td><td class="n">' + dur(f[1].seg) + '</td><td>' + esc(hace(f[1].ult)) + '</td></tr>';
+    }).join('') : '<tr><td colspan="5">Sin movimientos en el período.</td></tr>') + '</tbody>';
+}
+function tablaSecc(E) {
+  const m = agrupar(E.filter(function (e) { return e.evento === 'seccion'; }), function (e) { return e.herramienta + '\u0000' + (e.seccion || 'Principal'); });
+  const filas = Array.from(m.entries()).sort(function (a, b) { return b[1].seg - a[1].seg; }).slice(0, 15);
+  const max = filas.length ? filas[0][1].seg : 1;
+  $('tSecc').innerHTML = '<thead><tr><th>Sección</th><th class="n">Personas</th><th class="n">Tiempo</th></tr></thead><tbody>' +
+    (filas.length ? filas.map(function (f) {
+      const p = f[0].split('\u0000');
+      return '<tr><td><span class="quien">' + esc(p[1]) + '</span><span class="mail">' + esc(nomHerr(p[0])) + '</span><div class="barra-mini"><i style="width:' + Math.max(2, 100 * f[1].seg / max).toFixed(1) + '%"></i></div></td><td class="n">' + f[1].personas.size + '</td><td class="n">' + dur(f[1].seg) + '</td></tr>';
+    }).join('') : '<tr><td colspan="3">Todavía no hay tiempo registrado en secciones.</td></tr>') + '</tbody>';
+}
+
+function resumenCuentas(E) {
+  const hz = $('fHerr').value, p = $('fPersona').value;
+  const porMail = new Map();
+  E.forEach(function (e) {
+    let g = porMail.get(e.email);
+    if (!g) { g = { dias: new Set(), ingresos: 0, abiertas: 0, seg: 0, herr: {}, ult: null, disp: {} }; porMail.set(e.email, g); }
+    g.dias.add(diaLocal(e.ts));
+    if (e.evento === 'ingreso') g.ingresos++;
+    if (e.evento === 'abrir' || (e.evento === 'abrir_herramienta' && e.herramienta === 'loteos')) g.abiertas++;
+    if (e.herramienta !== 'hall') g.herr[e.herramienta] = (g.herr[e.herramienta] || 0) + (e.evento === 'seccion' ? e.segundos || 0 : 0);
+    if (e.evento === 'seccion') g.seg += e.segundos || 0;
+    if (!g.ult || e.ts > g.ult) g.ult = e.ts;
+    const d = dispositivo(e.ua); g.disp[d] = (g.disp[d] || 0) + 1;
+  });
+  const base = CUENTAS.filter(function (c) { return (!p || c.email === p) && (!hz || (c.herramientas || []).indexOf(hz) >= 0 || porMail.has(c.email)); });
+  porMail.forEach(function (_, mail) { if (!base.some(function (c) { return c.email === mail; })) base.push({ email: mail, nombre: null, grupos: [] }); });
+  return base.map(function (c) {
+    const g = porMail.get(c.email);
+    const disp = g ? Object.keys(g.disp).sort(function (a, b) { return g.disp[b] - g.disp[a]; })[0] : '';
+    return { c: c, g: g, disp: disp };
+  }).sort(function (a, b) { return (b.g ? b.g.seg : -1) - (a.g ? a.g.seg : -1) || (b.g ? b.g.dias.size : 0) - (a.g ? a.g.dias.size : 0) || String(a.c.nombre || a.c.email).localeCompare(b.c.nombre || b.c.email); });
+}
+function tablaCuentas(E) {
+  const filas = resumenCuentas(E).filter(function (f) { return f.g || $('fSinUso').checked; });
+  $('tCuentas').innerHTML = '<thead><tr><th>Persona</th><th>Grupos</th><th>Último ingreso</th><th class="n">Días activos</th><th class="n">Ingresos</th><th class="n">Aperturas</th><th class="n">Tiempo</th><th>Qué usó</th><th>Dispositivo</th></tr></thead><tbody>' +
+    (filas.length ? filas.map(function (f) {
+      const c = f.c, g = f.g;
+      const usos = g ? Object.keys(g.herr).sort(function (a, b) { return g.herr[b] - g.herr[a]; }).map(function (h) { return '<span>' + esc(nomHerr(h)) + (g.herr[h] ? ' · ' + dur(g.herr[h]) : '') + '</span>'; }).join('') : '';
+      return '<tr class="' + (g ? '' : 'sin') + '"><td><button class="persona" data-mail="' + esc(c.email) + '" title="Ver solo esta persona">' + esc(c.nombre || c.email) + '</button><span class="mail">' + esc(c.email) + '</span></td>' +
+        '<td>' + esc((c.grupos || []).join(', ')) + '</td>' +
+        '<td title="' + esc(fh(c.ultimo_ingreso)) + '">' + esc(hace(c.ultimo_ingreso)) + '</td>' +
+        '<td class="n">' + (g ? g.dias.size : 0) + '</td><td class="n">' + (g ? g.ingresos : 0) + '</td><td class="n">' + (g ? g.abiertas : 0) + '</td><td class="n">' + dur(g ? g.seg : 0) + '</td>' +
+        '<td><div class="uso">' + (usos || (g ? 'Solo el hall' : 'Sin uso en el período')) + '</div></td><td>' + esc(f.disp) + '</td></tr>';
+    }).join('') : '<tr><td colspan="9">Nadie usó el hall en el período.</td></tr>') + '</tbody>';
+  $('tCuentas').querySelectorAll('button.persona').forEach(function (b) {
+    b.onclick = function () { $('fPersona').value = b.dataset.mail; pag = 0; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  });
+}
+function tablaRegistro(E) {
+  const total = E.length, pags = Math.max(1, Math.ceil(total / POR_PAG));
+  if (pag >= pags) pag = pags - 1;
+  const vista = E.slice(pag * POR_PAG, pag * POR_PAG + POR_PAG);
+  $('tRegistro').innerHTML = '<thead><tr><th>Fecha y hora</th><th>Persona</th><th>Herramienta</th><th>Qué hizo</th><th>Sección</th><th class="n">Tiempo</th><th>Dispositivo</th></tr></thead><tbody>' +
+    (vista.length ? vista.map(function (e) {
+      return '<tr><td style="white-space:nowrap">' + esc(fh(e.ts)) + '</td><td><span class="quien">' + esc(NOMBRE[e.email] || e.email) + '</span></td><td>' + esc(nomHerr(e.herramienta)) + '</td><td>' + esc(EVENTOS[e.evento] || e.evento) + '</td><td>' + esc(e.seccion || '') + '</td><td class="n">' + (e.evento === 'seccion' ? dur(e.segundos) : '') + '</td><td>' + esc(dispositivo(e.ua)) + '</td></tr>';
+    }).join('') : '<tr><td colspan="7">Sin movimientos en el período.</td></tr>') + '</tbody>';
+  $('pagInfo').textContent = total ? (pag * POR_PAG + 1) + '–' + Math.min(total, pag * POR_PAG + POR_PAG) + ' de ' + total.toLocaleString('es-AR') : '';
+  $('pAnt').disabled = pag === 0; $('pSig').disabled = pag >= pags - 1;
+}
+
+// ── Descargas (CSV que Excel abre directo: separador ; y tildes correctas) ─
+function csv(nombre, filas) {
+  const celda = function (v) { v = v == null ? '' : String(v); return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const txt = '﻿' + filas.map(function (f) { return f.map(celda).join(';'); }).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
+  a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+}
+function sufijo() { return $('fDesde').value + '_a_' + $('fHasta').value; }
+$('bCsvRegistro').onclick = function () {
+  const filas = [['Fecha', 'Hora', 'Persona', 'Mail', 'Herramienta', 'Qué hizo', 'Sección', 'Segundos', 'Página', 'Dispositivo']];
+  filtrados().forEach(function (e) {
+    const d = new Date(e.ts);
+    filas.push([d.toLocaleDateString('es-AR'), d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), NOMBRE[e.email] || '', e.email, nomHerr(e.herramienta), EVENTOS[e.evento] || e.evento, e.seccion || '', e.evento === 'seccion' ? e.segundos || 0 : '', e.pagina || '', dispositivo(e.ua)]);
+  });
+  csv('actividad_registro_' + sufijo() + '.csv', filas);
+};
+$('bCsvCuentas').onclick = function () {
+  const herrs = Object.keys(NOMBRES).filter(function (h) { return h !== 'hall'; });
+  const filas = [['Persona', 'Mail', 'Grupos', 'Último ingreso', 'Días activos', 'Ingresos con contraseña', 'Aperturas', 'Minutos de uso'].concat(herrs.map(function (h) { return 'Min. ' + nomHerr(h); })).concat(['Dispositivo'])];
+  resumenCuentas(filtrados()).forEach(function (f) {
+    const g = f.g;
+    filas.push([f.c.nombre || '', f.c.email, (f.c.grupos || []).join(', '), f.c.ultimo_ingreso ? new Date(f.c.ultimo_ingreso).toLocaleString('es-AR') : 'Nunca', g ? g.dias.size : 0, g ? g.ingresos : 0, g ? g.abiertas : 0, g ? Math.round(g.seg / 60) : 0]
+      .concat(herrs.map(function (h) { return g && g.herr[h] ? Math.round(g.herr[h] / 60) : 0; })).concat([f.disp]));
+  });
+  csv('actividad_cuentas_' + sufijo() + '.csv', filas);
+};
+
+// ── Filtros ────────────────────────────────────────────────────────────────
+function periodo(dias) {
+  const h = new Date(), d = new Date(); d.setDate(d.getDate() - dias);
+  $('fDesde').value = fechaISO(d); $('fHasta').value = fechaISO(h);
+  document.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', String(Number(c.dataset.d) === dias)); });
+  cargar();
+}
+document.querySelectorAll('.chip').forEach(function (c) { c.onclick = function () { periodo(Number(c.dataset.d)); }; });
+['fDesde', 'fHasta'].forEach(function (id) { $(id).addEventListener('change', function () { document.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', 'false'); }); cargar(); }); });
+['fPersona', 'fHerr', 'fSinUso'].forEach(function (id) { $(id).addEventListener('change', function () { pag = 0; pintar(); }); });
+$('bLimpiar').onclick = function () { $('fPersona').value = ''; $('fHerr').value = ''; periodo(29); };
+$('pAnt').onclick = function () { pag--; tablaRegistro(filtrados()); };
+$('pSig').onclick = function () { pag++; tablaRegistro(filtrados()); };
+$('bSalir').onclick = function () { ECI.salir(); };
+let tRes; window.addEventListener('resize', function () { clearTimeout(tRes); tRes = setTimeout(function () { if (rango) grafico(filtrados()); }, 200); });
+
+// ── Inicio ─────────────────────────────────────────────────────────────────
+ECI.listo.then(async function (x) {
+  $('uNom').textContent = x.usuario.nombre;
+  const lector = await ECI.client.rpc('es_lector_actividad');
+  if (lector.error || lector.data !== true) {
+    estado('err', lector.error ? 'No se pudo verificar el acceso: ' + lector.error.message : 'Tu usuario no tiene acceso al reporte de actividad.');
+    return;
+  }
+  const r = await ECI.client.rpc('actividad_cuentas');
+  if (r.error) { estado('err', 'No se pudieron leer las cuentas: ' + r.error.message); return; }
+  CUENTAS = (r.data || []).map(function (c) { return Object.assign({}, c, { grupos: c.grupos || [], herramientas: c.herramientas || [] }); });
+  CUENTAS.forEach(function (c) { if (c.nombre) NOMBRE[c.email] = c.nombre; });
+  $('fPersona').insertAdjacentHTML('beforeend', CUENTAS.slice().sort(function (a, b) { return String(a.nombre || a.email).localeCompare(b.nombre || b.email); })
+    .map(function (c) { return '<option value="' + esc(c.email) + '">' + esc(c.nombre || c.email) + '</option>'; }).join(''));
+  $('fHerr').insertAdjacentHTML('beforeend', Object.keys(NOMBRES).map(function (h) { return '<option value="' + h + '">' + esc(NOMBRES[h]) + '</option>'; }).join(''));
+  $('todo').hidden = false;
+  periodo(29);
+});
+</script>
+</body>
+</html>
