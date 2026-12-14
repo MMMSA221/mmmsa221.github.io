@@ -146,7 +146,7 @@ footer{color:var(--mut);font-size:12px;padding:24px 0}
 <p class="lead">Elegí dos versiones del plan (por mes de análisis) y mirá qué líneas se postergan, se adelantan, cambian de monto, aparecen o desaparecen.</p>
 <div class="panel">
  <div class="srcbox">
-  <div class="st"><b>Origen:</b> <a id="splink" href="https://tzafon.sharepoint.com/:x:/s/Sistemas/IQDduiD1yNQFTKR1YAeJGgiiAQPT2ZhsMDScImGsgGweWXE" target="_blank" rel="noopener">Indices CAC.xlsx</a> (SharePoint · Sistemas), hoja ReportePlanInversion</div>
+  <div class="st"><b>Fuente oficial:</b> <a id="splink" href="https://tzafon.sharepoint.com/:x:/s/Sistemas/IQDduiD1yNQFTKR1YAeJGgiiAQPT2ZhsMDScImGsgGweWXE" target="_blank" rel="noopener">Indices CAC.xlsx</a> (SharePoint · Sistemas), hoja ReportePlanInversion</div>
   <div class="row">
    <button id="sp" type="button" disabled>Leer desde SharePoint</button>
    <label class="file">Cargar Excel a mano<input type="file" id="f" accept=".xlsx,.xlsm" multiple></label>
@@ -555,7 +555,8 @@ $('f').onchange=async e=>{
   try{
     const list=[];for(const file of files)list.push({wb:XLSX.read(await file.arrayBuffer(),{sheets:[SHEET,CAC_SHEET]}),name:file.name});
     loadVersions(list,'Excel cargado a mano · '+files.map(f=>f.name).join(', '));
-    status('Archivo(s) leídos: '+files.map(f=>esc(f.name)).join(', ')+'.');
+    const oficial=files.some(f=>/indices\s*cac/i.test(f.name));
+    status('Archivo(s) leídos: '+files.map(f=>esc(f.name)).join(', ')+'.'+(oficial?'':' Ojo: la fuente oficial es Indices CAC.xlsx (SharePoint › Sistemas); este archivo puede no estar al día.'),!oficial);
   }catch(err){status(esc(err.message),true)}
   e.target.value='';
 };

@@ -8,6 +8,7 @@ Compara dos versiones del plan de inversión (columna "Mes de Analisis" de la ho
 
 El Excel fuente es `Indices CAC.xlsx`, en SharePoint › Sistemas › Documentos compartidos › DESARROLLO › Analitica Avanzada › 2025 › Tablero Planificación Producción.
 
+- **Fuente oficial, siempre:** `Indices CAC.xlsx`, hoja `ReportePlanInversion`. Si alguien carga otro archivo, la página avisa que puede no estar al día.
 - **Hoy:** cada persona carga el Excel en la página. Se procesa en su navegador; no se sube a ningún lado.
 - **Lectura directa desde SharePoint:** el código ya está listo y queda apagado hasta completar `MS.tenantId` y `MS.clientId` en `comparador/index.html`. Cada persona ingresa con su cuenta de Microsoft y la página lee el archivo con sus propios permisos: quien no tiene acceso a la carpeta de Sistemas no ve nada.
 
@@ -25,3 +26,7 @@ Si el Excel se reemplaza por un archivo nuevo (no por una versión nueva del mis
 ## Copia en Claude
 
 Hay una versión como artefacto de Claude que lee SharePoint con el conector Microsoft 365, sin registro de app: https://claude.ai/artifact/Uoa8mCHm3dApjrGr815Bn6 (privada de su autor hasta que la comparta).
+
+## Revisión diaria
+
+De lunes a viernes a las 8 AM (Buenos Aires), una tarea programada en Claude lee el Excel oficial con el conector Microsoft 365, compara las dos versiones más recientes y deja un resumen en el proyecto de Claude "Comparador de Planes de Inversión". No escribe nada en este repo.
