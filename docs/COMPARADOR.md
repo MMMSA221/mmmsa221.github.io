@@ -9,7 +9,7 @@ Compara dos versiones del plan de inversión (columna "Mes de Analisis" de la ho
 El Excel fuente es `Indices CAC.xlsx`, en SharePoint › Sistemas › Documentos compartidos › DESARROLLO › Analitica Avanzada › 2025 › Tablero Planificación Producción.
 
 - **Fuente oficial, siempre:** `Indices CAC.xlsx`, hoja `ReportePlanInversion`. Si alguien carga otro archivo, la página avisa que puede no estar al día.
-- **Hoy:** cada persona carga el Excel en la página. Se procesa en su navegador; no se sube a ningún lado.
+- **Base compartida:** cuando alguien con permiso carga `Indices CAC.xlsx`, la página lo guarda en un bucket privado de Supabase Storage (`comparador`, ver `sql/031_comparador_base.sql`) y desde ahí lo abren todos los demás. Solo lo pueden leer o reemplazar usuarios logueados con el permiso `comparador`. Un archivo con otro nombre se muestra pero no se guarda como base.
 - **Lectura directa desde SharePoint:** el código ya está listo y queda apagado hasta completar `MS.tenantId` y `MS.clientId` en `comparador/index.html`. Cada persona ingresa con su cuenta de Microsoft y la página lee el archivo con sus propios permisos: quien no tiene acceso a la carpeta de Sistemas no ve nada.
 
 **El repo es público:** nunca subir el Excel ni datos del plan a este repo.

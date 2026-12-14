@@ -357,7 +357,9 @@ async function readSharePoint(interactive){
     const token=await msToken(interactive);
     const res=await fetch(`https://graph.microsoft.com/v1.0/drives/${encodeURIComponent(MS.driveId)}/items/${encodeURIComponent(MS.itemId)}/content`,{headers:{Authorization:'Bearer '+token}});
     if(!res.ok)throw Object.assign(new Error('HTTP '+res.status),{code:'http'+res.status});
-    const wb=XLSX.read(new Uint8Array(await res.arrayBuffer()),{type:'array',sheets:[SHEET,CAC_SHEET]});
+    const buf=new Uint8Array(await res.arrayBuffer());
+    const wb=XLSX.read(buf,{type:'array',sheets:[SHEET,CAC_SHEET]});
+    saveBase(buf,'SharePoint');
     loadVersions([{wb,name:'Indices CAC.xlsx'}],'SharePoint · Indices CAC.xlsx · leído '+new Date().toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'}));
     status('Datos leídos desde SharePoint.');
   }catch(e){if(e.code==='login'){status('Tocá "Leer desde SharePoint" e ingresá con tu cuenta de Microsoft.')}else status(spError(e),true)}
@@ -370,6 +372,32 @@ function spError(e){
     http429:'Microsoft pidió esperar un momento. Probá de nuevo en un minuto.'};
   const msg=m[e?.code]||(/user_cancelled|popup_window_error/.test(e?.errorCode||'')?'Se cerró la ventana de Microsoft antes de terminar. Si el navegador bloquea ventanas emergentes, permitilas para este sitio.':/consent|AADSTS65001/.test(e?.message||'')?'Hace falta que Tecnología apruebe el permiso de lectura de archivos para esta app.':'No se pudo leer desde SharePoint: '+(e?.message||e));
   return esc(msg)+' Mientras tanto podés cargar el Excel a mano.';
+}
+/* ---------- base compartida (Supabase Storage, bucket privado 'comparador') ---------- */
+const BASE_XLSX='base/Indices CAC.xlsx',BASE_INFO='base/info.json';
+async function saveBase(bytes,origen){
+  try{
+    const st=window.ECI.client.storage.from('comparador');
+    const {usuario}=await window.ECI.listo;
+    let r=await st.upload(BASE_XLSX,new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),{upsert:true,cacheControl:'60'});
+    if(r.error)throw r.error;
+    r=await st.upload(BASE_INFO,new Blob([JSON.stringify({por:usuario.nombre,fecha:new Date().toISOString(),origen})],{type:'application/json'}),{upsert:true,cacheControl:'60'});
+    if(r.error)throw r.error;
+    return true;
+  }catch(e){console.warn('No se guardó la base',e);return false}
+}
+async function loadBase(){
+  try{
+    const st=window.ECI.client.storage.from('comparador');
+    const [x,i]=await Promise.all([st.download(BASE_XLSX),st.download(BASE_INFO)]);
+    if(x.error||!x.data)return false;
+    let info={};try{info=JSON.parse(await i.data.text())}catch(e){}
+    const wb=XLSX.read(new Uint8Array(await x.data.arrayBuffer()),{type:'array',sheets:[SHEET,CAC_SHEET]});
+    const f=info.fecha?new Date(info.fecha).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'}):'';
+    loadVersions([{wb,name:'Indices CAC.xlsx'}],'Base compartida · Indices CAC.xlsx'+(f?' · actualizada '+f:'')+(info.por?' por '+info.por:''));
+    status('Datos cargados de la base compartida'+(f?' (actualizada el '+esc(f)+(info.por?' por '+esc(info.por):'')+')':'')+'. Si hay una versión más nueva del Excel, cargala y queda como base para todos.');
+    return true;
+  }catch(e){console.warn('Sin base compartida',e);return false}
 }
 function status(html,isErr){$('status').innerHTML=html;$('status').style.color=isErr?'#ffd0b0':''}
 
@@ -553,10 +581,12 @@ $('f').onchange=async e=>{
   const files=[...e.target.files];if(!files.length)return;
   status('<span class="spin"></span>Leyendo '+files.length+' archivo(s)…');
   try{
-    const list=[];for(const file of files)list.push({wb:XLSX.read(await file.arrayBuffer(),{sheets:[SHEET,CAC_SHEET]}),name:file.name});
+    const list=[],bufs=[];for(const file of files){const b=new Uint8Array(await file.arrayBuffer());bufs.push(b);list.push({wb:XLSX.read(b,{type:'array',sheets:[SHEET,CAC_SHEET]}),name:file.name})}
     loadVersions(list,'Excel cargado a mano · '+files.map(f=>f.name).join(', '));
     const oficial=files.some(f=>/indices\s*cac/i.test(f.name));
-    status('Archivo(s) leídos: '+files.map(f=>esc(f.name)).join(', ')+'.'+(oficial?'':' Ojo: la fuente oficial es Indices CAC.xlsx (SharePoint › Sistemas); este archivo puede no estar al día.'),!oficial);
+    const iOf=files.findIndex(f=>/indices\s*cac/i.test(f.name));
+    const saved=files.length===1&&iOf===0?await saveBase(bufs[0],'Carga manual'):false;
+    status('Archivo(s) leídos: '+files.map(f=>esc(f.name)).join(', ')+'.'+(oficial?'':' Ojo: la fuente oficial es Indices CAC.xlsx (SharePoint › Sistemas); este archivo puede no estar al día y no se guarda como base.')+(saved?' Quedó guardado como base: todos los que abran el comparador van a ver estos datos.':''),!oficial);
   }catch(err){status(esc(err.message),true)}
   e.target.value='';
 };
@@ -578,7 +608,7 @@ $('salir').onclick=()=>window.ECI?.salir();
 /* ---------- arranque ---------- */
 if(!window.XLSX){status('No se pudo cargar la librería de Excel. Revisá la conexión y recargá la página.',true)}
 else if(MS.clientId){$('sp').disabled=false;status('Tocá "Leer desde SharePoint" o cargá el Excel a mano.');readSharePoint(false)}
-else{$('sp').hidden=true;status('Cargá el Excel (hoja ReportePlanInversion). La lectura directa desde SharePoint se activa cuando Tecnología habilite la conexión con Microsoft.')}
+else{$('sp').hidden=true;status('<span class="spin"></span>Buscando la base compartida…');window.ECI?.listo.then(loadBase).then(ok=>{if(!ok)status('Todavía no hay una base compartida. Cargá Indices CAC.xlsx (hoja ReportePlanInversion) y queda como base para todos.')})}
 window.ECI?.listo.then(({usuario})=>{$('usrName').textContent=usuario.nombre});
 }
 </script>

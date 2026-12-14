@@ -35,6 +35,7 @@ Todo se publica con GitHub Pages bajo el mismo dominio, así que todas las pági
 | `sql/010_grupos.sql` | Grupos de acceso en Supabase (quién ve qué). |
 | `sql/020_entregas.sql` | Alta de la herramienta Entregas para los grupos `produccion` y `comercial`. |
 | `sql/030_comparador.sql` | Alta del Comparador de Plan de Inversión para los grupos `produccion` y `proyeccion`. |
+| `sql/031_comparador_base.sql` | Bucket privado `comparador` en Supabase Storage: guarda el último Excel base para que el comparador abra con datos. |
 | `comparador/` | Comparador de versiones del plan de inversión (hoja ReportePlanInversion). No guarda datos en el repo: el Excel se carga en el navegador o se lee de SharePoint. |
 | `docs/COMPARADOR.md` | Cómo se usa el comparador y cómo activar la lectura directa desde SharePoint. |
 | `entregas/` | Tablero de entregas de viviendas Natania: calendario, reporte por emprendimiento y año, y cambios entre cortes. |
