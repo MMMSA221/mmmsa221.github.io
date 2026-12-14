@@ -15,6 +15,7 @@ Todo se publica con GitHub Pages bajo el mismo dominio, así que todas las pági
 | Simulación de Plan de Inversión | `simulador` | este repo, carpeta `simulador/` | https://mmmsa221.github.io/simulador/ |
 | Licitaciones | `licitaciones` | este repo, carpeta `licitaciones/` | https://mmmsa221.github.io/licitaciones/ |
 | Entregas de viviendas Natania | `entregas` | este repo, carpeta `entregas/` | https://mmmsa221.github.io/entregas/ |
+| Comparador de Plan de Inversión | `comparador` | este repo, carpeta `comparador/` | https://mmmsa221.github.io/comparador/ |
 | Tablero de Loteos Natania 360 | `loteos` | [mmmsa221/Ecipsa-Loteos](https://github.com/mmmsa221/Ecipsa-Loteos) | https://mmmsa221.github.io/Ecipsa-Loteos/ (tiene su propio ingreso) |
 
 ## Cómo trabajar en los repos
@@ -33,6 +34,9 @@ Todo se publica con GitHub Pages bajo el mismo dominio, así que todas las pági
 | `eci.css` | Sistema visual común (barra, láminas, campos, botones). |
 | `sql/010_grupos.sql` | Grupos de acceso en Supabase (quién ve qué). |
 | `sql/020_entregas.sql` | Alta de la herramienta Entregas para los grupos `produccion` y `comercial`. |
+| `sql/030_comparador.sql` | Alta del Comparador de Plan de Inversión para los grupos `produccion` y `proyeccion`. |
+| `comparador/` | Comparador de versiones del plan de inversión (hoja ReportePlanInversion). No guarda datos en el repo: el Excel se carga en el navegador o se lee de SharePoint. |
+| `docs/COMPARADOR.md` | Cómo se usa el comparador y cómo activar la lectura directa desde SharePoint. |
 | `entregas/` | Tablero de entregas de viviendas Natania: calendario, reporte por emprendimiento y año, y cambios entre cortes. |
 | `entregas/historial/` | Un archivo por export de Dynamics (`AAAA-MM-DD.json`) e `index.json` con la lista de cortes y su resumen. |
 | `docs/ACCESOS.md` | Cómo dar de alta personas, armar grupos y sumar herramientas. |

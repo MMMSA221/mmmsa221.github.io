@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparador de plan de inversión · Grupo ECIPSA</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M6 3h20l3 3v20l-3 3H6l-3-3V6z' fill='%2328283D'/><path d='M6 3h10v13H3V6z' fill='%23FB7520'/></svg>">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/sesion.js"></script>
+<script>ECI.exigir('comparador');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Urbanist:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--or:#FB7520;--gr:#575756;--nv:#28283D;--lt:#F6F6F6;--pu:#9B08BF;
+--bg:light-dark(#F6F6F6,#1b1b2a);--card:light-dark(#fff,#28283D);--ink:light-dark(#000,#fff);--mut:light-dark(#575756,#c9c9d6);
+--line:light-dark(#e2e2e0,#3b3b55);--old:light-dark(#28283D,#b9b9cc);--new:#FB7520;
+--t-post:light-dark(#fdebd0,#5a4320);--t-adel:light-dark(#dcefe3,#1f4a35);--t-monto:light-dark(#fee3d1,#5c3418);--t-redis:light-dark(#ececeb,#3b3b55);--t-nueva:light-dark(#e1e1ef,#3d3d66);--t-elim:light-dark(#f6dede,#5a2a2a);
+--sh:0 1px 3px rgba(0,0,0,.08);--sh2:0 4px 12px rgba(0,0,0,.1);
+--hf:Gilroy,Urbanist,Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Open Sans",Arial,sans-serif;overflow-x:clip}
+@media(min-width:1024px){body{font-size:16px}}
+h1,h2,h3{font-family:var(--hf);margin:0;line-height:1.1}
+h1{font-size:32px;font-weight:800}@media(min-width:1024px){h1{font-size:40px}}
+h2{font-size:24px;font-weight:700}@media(min-width:1024px){h2{font-size:28px}}
+h3{font-size:18px;font-weight:600}
+p{margin:0}
+.wrap{max-width:1200px;margin:auto;padding:0 16px}@media(min-width:1024px){.wrap{padding:0 24px}}
+nav{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px}
+.logo{font-family:var(--hf);line-height:1;color:light-dark(#575756,#fff)}
+.logo small{display:block;font-size:10px;letter-spacing:.25em;font-weight:600}
+.logo b{font-size:22px;font-weight:800;letter-spacing:.02em}.logo b i{font-style:normal;color:var(--or)}
+nav .src{font-size:13px;color:var(--mut);text-align:right}
+nav .usr{display:flex;align-items:center;gap:12px;font-size:14px}nav .usr b{font-weight:600}
+.logo{text-decoration:none}
+@media(max-width:640px){nav .src,nav .usr b{display:none}}
+.hero{background:var(--nv);color:#fff;padding:32px 0 24px}
+.eyebrow{color:var(--or);font-weight:700;font-size:13px;letter-spacing:.08em;margin-bottom:8px}
+.hero p.lead{color:rgba(255,255,255,.9);margin-top:8px;max-width:70ch}
+.panel{display:grid;gap:16px;margin-top:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:768px){.panel{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.srcbox{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:16px;display:grid;gap:12px}
+.srcbox .st{font-size:14px;color:rgba(255,255,255,.9)}
+.srcbox a{color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.hero label{color:rgba(255,255,255,.9)}
+select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px;max-width:100%}
+.hero select{background:#fff;color:#000;border-color:transparent}
+select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible,.chip:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+select:focus,input:focus{border-color:var(--or);box-shadow:0 0 0 3px rgba(251,117,32,.25)}
+button,.btn{font:inherit;font-weight:700;border-radius:8px;min-height:44px;padding:8px 16px;cursor:pointer;border:2px solid var(--or);background:var(--or);color:#000;transition:box-shadow .2s ease-out}
+button:hover{box-shadow:var(--sh2)}
+button.sec{background:transparent;color:inherit}
+button.ter{background:transparent;border-color:var(--line);color:inherit}
+button[disabled]{opacity:.5;cursor:default}
+.file{position:relative;display:inline-flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.5);border-radius:8px;min-height:44px;padding:8px 16px;font-weight:700;cursor:pointer}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.file:focus-within{outline:3px solid var(--or);outline-offset:2px}
+main{padding:24px 0 64px}
+.card{background:var(--card);border-radius:12px;padding:24px;box-shadow:var(--sh);margin-top:16px}
+.kpis{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.kpi{background:var(--card);border-radius:12px;padding:16px 24px;box-shadow:var(--sh)}
+.kpi span{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.kpi b{display:block;font-family:var(--hf);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px}
+.kpi em{font-style:normal;font-size:13px;color:var(--mut)}
+.find{font-family:var(--hf);font-size:20px;font-weight:700;margin:8px 0 16px}
+.warn{background:light-dark(#fff4e5,#4a3418);border-left:4px solid var(--or);border-radius:8px;padding:12px 16px;margin-top:16px;font-size:14px}
+.warn label{display:flex;gap:8px;align-items:center;font-weight:600;margin-top:8px}
+.warn input{min-height:auto;width:20px;height:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;min-height:44px;padding:4px 16px;font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{border-color:var(--or);box-shadow:0 0 0 2px var(--or) inset}
+.chip b{font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:4px 12px;border-radius:8px;color:var(--ink);white-space:nowrap;margin:0 4px 4px 0}
+.Posterga{background:var(--t-post)}.Adelanta{background:var(--t-adel)}.Monto{background:var(--t-monto)}.Redistribuye{background:var(--t-redis)}.Nueva{background:var(--t-nueva)}.Eliminada{background:var(--t-elim)}
+.grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mut);margin:8px 0 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.years{display:grid;gap:8px}
+.yr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}
+.yr .bars{display:grid;gap:2px}
+.yr .bar{height:10px;border-radius:0 4px 4px 0;min-width:2px}
+.yr .o{background:var(--old)}.yr .n{background:var(--new)}
+.yr .d{text-align:right;min-width:9em;color:var(--mut)}
+.yr:hover{background:light-dark(#f6f6f6,#33334d);border-radius:8px}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.filters label{flex:1 1 180px}
+.filters select,.filters input{width:100%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:820px;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:700;cursor:pointer;user-select:none;white-space:nowrap}
+th[aria-sort=ascending]::after{content:" ▲"}th[aria-sort=descending]::after{content:" ▼"}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td small{display:block;color:var(--mut);font-size:12px;overflow-wrap:anywhere}
+.neg{color:light-dark(#1f6b45,#7fd6a8)}.pos{color:light-dark(#b23b00,#ffb27f)}
+.muted{color:var(--mut);font-size:13px}
+details{margin-top:16px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+#status{font-size:14px;margin-top:8px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:var(--or);border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px;font-size:14px}
+footer{color:var(--mut);font-size:12px;padding:24px 0}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+<a class="logo" href="/" aria-label="Grupo ECIPSA, volver a las herramientas"><small>GRUPO</small><b><i>E</i>CIPSA</b></a>
+<div class="src" id="navsrc">Plan de inversión · Planificación de Producción</div>
+<div class="usr"><b id="usrName"></b><button type="button" class="ter" id="salir">Salir</button></div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+<div class="eyebrow">GRUPO ECIPSA · PLANIFICACIÓN</div>
+<h1>Comparador de plan de inversión</h1>
+<p class="lead">Elegí dos versiones del plan (por mes de análisis) y mirá qué líneas se postergan, se adelantan, cambian de monto, aparecen o desaparecen.</p>
+<div class="panel">
+ <div class="srcbox">
+  <div class="st"><b>Origen:</b> <a id="splink" href="https://tzafon.sharepoint.com/:x:/s/Sistemas/IQDduiD1yNQFTKR1YAeJGgiiAQPT2ZhsMDScImGsgGweWXE" target="_blank" rel="noopener">Indices CAC.xlsx</a> (SharePoint · Sistemas), hoja ReportePlanInversion</div>
+  <div class="row">
+   <button id="sp" type="button" disabled>Leer desde SharePoint</button>
+   <label class="file">Cargar Excel a mano<input type="file" id="f" accept=".xlsx,.xlsm" multiple></label>
+  </div>
+  <div id="status" role="status" aria-live="polite">Preparando…</div>
+ </div>
+ <div class="srcbox">
+  <div class="row">
+   <label>Versión anterior<select id="a" disabled></select></label>
+   <label>Versión nueva<select id="b" disabled></select></label>
+  </div>
+  <div class="st" id="verinfo">Las versiones aparecen al leer el archivo.</div>
+ </div>
+</div>
+</div></header>
+
+<main><div class="wrap">
+<div id="out" hidden>
+ <p class="find" id="find"></p>
+ <div class="kpis" id="kpis"></div>
+ <div id="cacwarn"></div>
+
+ <div class="card">
+  <div class="filters">
+   <label>Provincia<select id="fp"></select></label>
+   <label>Obra (orden SAP)<select id="fo"></select></label>
+   <label>Área<select id="fa"></select></label>
+  </div>
+  <p class="muted" style="margin-top:8px">Estos filtros cambian los totales, el gráfico y la tabla.</p>
+ </div>
+
+ <div class="card">
+  <h2>Inversión por año</h2>
+  <div class="legend"><span><i style="background:var(--old)"></i>Versión anterior</span><span><i style="background:var(--new)"></i>Versión nueva</span></div>
+  <div class="years" id="years"></div>
+ </div>
+
+ <div class="card">
+  <h2>Líneas con cambios</h2>
+  <div class="chips" id="chips"></div>
+  <div class="filters" style="margin-top:16px">
+   <label>Buscar obra, tarea, cuenta o ID<input id="q" type="search" autocomplete="off"></label>
+   <div class="row"><button id="csv" type="button" class="sec">Descargar CSV</button><button id="copy" type="button" class="ter">Copiar tabla</button></div>
+  </div>
+  <p class="muted" id="tcount" style="margin-top:12px"></p>
+  <div class="scroll" style="margin-top:8px"><table>
+   <thead><tr><th data-k="tag">Cambio</th><th data-k="tarea">Obra y tarea</th><th data-k="pa">Período anterior</th><th data-k="pb">Período nuevo</th><th data-k="sa" class="n">Monto anterior</th><th data-k="sb" class="n">Monto nuevo</th><th data-k="d" class="n" aria-sort="descending">Diferencia</th></tr></thead>
+   <tbody id="tb"></tbody>
+  </table></div>
+  <div class="pager" id="pager"></div>
+ </div>
+
+ <div class="card">
+  <details id="otherbox"><summary id="othersum">Otros datos modificados</summary>
+   <div class="scroll"><table><thead><tr><th>Tarea</th><th>Campo</th><th>Antes</th><th>Ahora</th></tr></thead><tbody id="other"></tbody></table></div>
+  </details>
+ </div>
+</div>
+<footer>El archivo se procesa en tu navegador: no se sube ni se guarda en ningún servidor. Montos en pesos al CAC indicado en cada versión.</footer>
+</div></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const SHEET='ReportePlanInversion',CAC_SHEET='CAC';
+// Lectura directa desde SharePoint con Microsoft Graph. Queda apagada hasta que Tecnología registre la app
+// en Entra ID (Azure AD) y se completen tenantId y clientId. Ver docs/COMPARADOR.md. No son secretos.
+const MS={tenantId:'',clientId:'',
+  driveId:'b!nTF0Ln2nH0qgkUJZdB5y4GB_g8Y6l-xFjbMZR_0l2JWkWKeaPFfPSJx52-Y2ddbo',itemId:'01IKYXXIG5XIQPLSGUAVGKI5LAA6ERUCFC',
+  scopes:['Files.Read.All']};
+const MSAL_SRC='https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.39.0/lib/msal-browser.min.js';
+const TAGS=['Posterga','Adelanta','Monto','Redistribuye','Nueva','Eliminada'];
+const TAG_HELP={Posterga:'la inversión se corre a meses posteriores',Adelanta:'la inversión se corre a meses anteriores',Monto:'cambia el total de la línea',Redistribuye:'mismo total y mismo centro, pero cambia la distribución mensual',Nueva:'no estaba en la versión anterior',Eliminada:'no está en la versión nueva'};
+const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MES=/^(ene|feb|mar|abr|may|jun|jul|ago|sept?|oct|nov|dic)[-\s/]?(\d{2}|\d{4})$/i;
+const PAGE=200;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const money=n=>(n<0?'−':'')+'$ '+Math.abs(Math.round(n)).toLocaleString('es-AR');
+const signed=n=>(Math.round(n)>0?'+':'')+money(n);
+const short=n=>{const a=Math.abs(n),s=n<0?'−':'';return a>=1e9?s+'$ '+(a/1e9).toLocaleString('es-AR',{maximumFractionDigits:1})+' mil M':a>=1e6?s+'$ '+(a/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+' M':money(n)};
+
+let versions={},cacIndex=null,results=[],others=[],shown=[],sortK='d',sortDir=-1,page=0,typeF='',source='';
+
+/* ---------- lectura ---------- */
+// Convierte texto de monto a número. Soporta "$ 1.234.567", "1.234,56", "(1.234)", "-$ 1.234" y números ya numéricos.
+function num(v){
+  if(typeof v==='number')return isFinite(v)?v:0;
+  let s=String(v??'').trim(); if(!s||s==='-'||s==='$ -')return 0;
+  const neg=/^\(.*\)$/.test(s)||/^-|^\$\s*-|−/.test(s);
+  s=s.replace(/[^\d.,]/g,'');
+  if(s.includes(',')&&s.includes('.')){ // el último separador es el decimal
+    s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');
+  }else if(s.includes(',')){
+    s=/,\d{3}(,|$)/.test(s)&&s.split(',').length>2?s.replace(/,/g,''):s.replace(',','.');
+  }else if((s.match(/\./g)||[]).length>1||/\.\d{3}$/.test(s)){
+    s=s.replace(/\./g,''); // puntos de miles (formato AR)
+  }
+  const n=parseFloat(s)||0;return neg?-Math.abs(n):n;
+}
+// Fecha (número de Excel, Date o texto d/m/a) a clave AAAA-MM-DD.
+function dateKey(v){
+  if(v instanceof Date)return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
+  if(typeof v==='number'){const d=XLSX.SSF.parse_date_code(v);return d?d.y+'-'+String(d.m).padStart(2,'0')+'-'+String(d.d).padStart(2,'0'):''}
+  const s=String(v??'').trim();
+  let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if(m)return (m[3].length===2?'20'+m[3]:m[3])+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m?m[0]:s;
+}
+const dmy=k=>/^\d{4}-\d{2}-\d{2}$/.test(k)?k.split('-').reverse().join('/'):k;
+// "sept-24" -> ordinal de mes (año*12+mes)
+function monthOrd(h){const m=String(h).trim().toLowerCase().match(MES);if(!m)return null;let y=+m[2];if(y<100)y+=2000;return y*12+MESES.indexOf(m[1].slice(0,3))}
+const ordLabel=o=>MESES[o%12]+'-'+String(Math.floor(o/12)).slice(2);
+const keyOrd=k=>{const m=String(k).match(/^(\d{4})-(\d{2})/);return m?+m[1]*12+(+m[2]-1):null};
+
+function readWorkbook(wb,name){
+  const ws=wb.Sheets[SHEET];
+  if(!ws)throw new Error(name+' no tiene la hoja '+SHEET+'.');
+  const [head0,...rows]=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+  const head=(head0||[]).map(h=>typeof h==='string'?h.trim():h);
+  const col=n=>head.findIndex(h=>String(h).toLowerCase()===n.toLowerCase());
+  const iD=col('Mes de Analisis')>=0?col('Mes de Analisis'):col('Mes de Análisis'),iI=col('ID'),iC=col('CAC');
+  if(iD<0||iI<0)throw new Error(name+': faltan las columnas "Mes de Analisis" o "ID" en '+SHEET+'.');
+  const mcols=head.map((h,i)=>({i,o:typeof h==='string'?monthOrd(h):null})).filter(x=>x.o!=null);
+  if(!mcols.length)throw new Error(name+': no encontré columnas de meses (ej. "ene-26").');
+  const own={};let dupes=0;
+  for(const r of rows){
+    const d=dateKey(r[iD]),id=String(r[iI]??'').trim(); if(!d||!id)continue;
+    const v=own[d]??={lines:new Map(),cac:{}};
+    if(iC>=0){const c=dateKey(r[iC]);if(c)v.cac[c]=(v.cac[c]||0)+1}
+    let x=v.lines.get(id);
+    if(x)dupes++;else{x={info:{},m:new Map()};v.lines.set(id,x)}
+    head.forEach((h,i)=>{if(i!==iD&&i!==iI&&i!==iC&&!mcols.some(c=>c.i===i)&&h!=='')x.info[h]=r[i]});
+    for(const c of mcols){const n=num(r[c.i]);if(n)x.m.set(c.o,(x.m.get(c.o)||0)+n)}
+  }
+  for(const v of Object.values(own)){
+    const c=Object.entries(v.cac).sort((p,q)=>q[1]-p[1]);v.cacKey=c[0]?.[0]||'';v.cacMixed=c.length>1;v.dupes=dupes;
+  }
+  // índice CAC (hoja CAC del mismo libro), si existe
+  const cs=wb.Sheets[CAC_SHEET];
+  if(cs){
+    const [h,...rs]=XLSX.utils.sheet_to_json(cs,{header:1,raw:true,defval:''});
+    const im=(h||[]).findIndex(x=>String(x).trim().toLowerCase()==='mes'),ii=(h||[]).findIndex(x=>String(x).trim().toLowerCase()==='indice cac');
+    if(im>=0&&ii>=0){cacIndex=cacIndex||{};for(const r of rs){const k=keyOrd(dateKey(r[im])),n=num(r[ii]);if(k!=null&&n)cacIndex[k]=n}}
+  }
+  return own;
+}
+
+function loadVersions(list,src){
+  versions={};cacIndex=null;const clash=[];
+  for(const {wb,name} of list){const own=readWorkbook(wb,name);for(const k in own){if(versions[k])clash.push(dmy(k));versions[k]=own[k]}}
+  const keys=Object.keys(versions).sort();
+  if(!keys.length)throw new Error('La hoja no tiene filas con mes de análisis e ID.');
+  if(keys.length<2)throw new Error('Encontré una sola versión ('+dmy(keys[0])+'). Hacen falta al menos dos meses de análisis.');
+  const opts=keys.map(k=>`<option value="${esc(k)}">${esc(dmy(k))} · ${versions[k].lines.size} líneas</option>`).join('');
+  $('a').innerHTML=$('b').innerHTML=opts;$('a').disabled=$('b').disabled=false;
+  $('a').value=keys.at(-2);$('b').value=keys.at(-1);
+  source=src;
+  $('verinfo').textContent=keys.length+' versiones encontradas. Por defecto se comparan las dos más recientes.'+(clash.length?' Ojo: '+clash.join(', ')+' aparece en más de un archivo; se usó el último.':'');
+  $('navsrc').textContent=src;
+  fillFilters();compare();
+}
+
+/* ---------- SharePoint (Microsoft Graph) ---------- */
+let msal=null;
+const loadScript=src=>new Promise((ok,ko)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>ko(new Error('No se pudo cargar la librería de Microsoft.'));document.head.appendChild(t)});
+async function msToken(interactive){
+  if(!msal){
+    if(!window.msal)await loadScript(MSAL_SRC);
+    msal=new window.msal.PublicClientApplication({auth:{clientId:MS.clientId,authority:'https://login.microsoftonline.com/'+MS.tenantId,redirectUri:location.origin+location.pathname},cache:{cacheLocation:'localStorage'}});
+    await msal.handleRedirectPromise?.();
+  }
+  const req={scopes:MS.scopes,account:msal.getAllAccounts()[0]};
+  if(req.account){try{return (await msal.acquireTokenSilent(req)).accessToken}catch(e){if(!interactive)throw e}}
+  if(!interactive)throw Object.assign(new Error('Sin sesión de Microsoft'),{code:'login'});
+  const r=await msal.loginPopup({scopes:MS.scopes});msal.setActiveAccount(r.account);
+  return (await msal.acquireTokenSilent({scopes:MS.scopes,account:r.account})).accessToken;
+}
+async function readSharePoint(interactive){
+  if(!MS.clientId)return;
+  const btn=$('sp');btn.disabled=true;
+  status('<span class="spin"></span>Leyendo el archivo desde SharePoint…');
+  try{
+    const token=await msToken(interactive);
+    const res=await fetch(`https://graph.microsoft.com/v1.0/drives/${encodeURIComponent(MS.driveId)}/items/${encodeURIComponent(MS.itemId)}/content`,{headers:{Authorization:'Bearer '+token}});
+    if(!res.ok)throw Object.assign(new Error('HTTP '+res.status),{code:'http'+res.status});
+    const wb=XLSX.read(new Uint8Array(await res.arrayBuffer()),{type:'array',sheets:[SHEET,CAC_SHEET]});
+    loadVersions([{wb,name:'Indices CAC.xlsx'}],'SharePoint · Indices CAC.xlsx · leído '+new Date().toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'}));
+    status('Datos leídos desde SharePoint.');
+  }catch(e){if(e.code==='login'){status('Tocá "Leer desde SharePoint" e ingresá con tu cuenta de Microsoft.')}else status(spError(e),true)}
+  finally{btn.disabled=false}
+}
+function spError(e){
+  const m={http401:'Microsoft rechazó la sesión. Volvé a tocar "Leer desde SharePoint".',
+    http403:'Tu cuenta no tiene acceso al Excel en la carpeta de Sistemas. Pedí acceso o cargá el Excel a mano.',
+    http404:'No encontré el Excel en SharePoint: puede haberse borrado o reemplazado por otro archivo. Avisale a quien mantiene la herramienta.',
+    http429:'Microsoft pidió esperar un momento. Probá de nuevo en un minuto.'};
+  const msg=m[e?.code]||(/user_cancelled|popup_window_error/.test(e?.errorCode||'')?'Se cerró la ventana de Microsoft antes de terminar. Si el navegador bloquea ventanas emergentes, permitilas para este sitio.':/consent|AADSTS65001/.test(e?.message||'')?'Hace falta que Tecnología apruebe el permiso de lectura de archivos para esta app.':'No se pudo leer desde SharePoint: '+(e?.message||e));
+  return esc(msg)+' Mientras tanto podés cargar el Excel a mano.';
+}
+function status(html,isErr){$('status').innerHTML=html;$('status').style.color=isErr?'#ffd0b0':''}
+
+/* ---------- comparación ---------- */
+function fillFilters(){
+  const all=Object.values(versions).flatMap(v=>[...v.lines.values()]);
+  const opts=(k)=>['<option value="">Todas</option>',...[...new Set(all.map(x=>String(x.info[k]??'').trim()).filter(Boolean))].sort((p,q)=>p.localeCompare(q,'es')).map(v=>`<option>${esc(v)}</option>`)].join('');
+  $('fp').innerHTML=opts('Provincia');$('fo').innerHTML=opts('Denominación de Orden (SAP)');$('fa').innerHTML=opts('Área');
+}
+function compare(){
+  const ka=$('a').value,kb=$('b').value,A=versions[ka],B=versions[kb];
+  if(!A||!B)return;
+  // ajuste por CAC si las versiones están a distinta base
+  let fA=1,cacNote='';
+  if(A.cacKey&&B.cacKey&&A.cacKey!==B.cacKey){
+    const ia=cacIndex?.[keyOrd(A.cacKey)],ib=cacIndex?.[keyOrd(B.cacKey)];
+    const can=ia&&ib,on=can&&($('adj')?$('adj').checked:true);
+    if(on)fA=ib/ia;
+    cacNote=`<div class="warn"><b>Las versiones están a distinto CAC</b>: la anterior a ${esc(ordLabel(keyOrd(A.cacKey)))} y la nueva a ${esc(ordLabel(keyOrd(B.cacKey)))}. Sin ajuste, parte de la diferencia es inflación y no un cambio real del plan.`+
+      (can?`<label><input type="checkbox" id="adj" ${on?'checked':''}> Llevar la versión anterior al CAC de la nueva (factor ${fA.toLocaleString('es-AR',{maximumFractionDigits:4})})</label>`:' No encontré el índice CAC de esos meses para ajustar.')+'</div>';
+  }
+  $('cacwarn').innerHTML=cacNote+(A.cacMixed||B.cacMixed?'<div class="warn">Hay filas con distinto CAC dentro de una misma versión. Se tomó el CAC más frecuente para el ajuste.</div>':'')+
+    (ka===kb?'<div class="warn">Elegiste la misma versión dos veces.</div>':'')+(keyOrd(ka)>keyOrd(kb)?'<div class="warn">La versión "anterior" es más nueva que la "nueva": las etiquetas Posterga/Adelanta se leen al revés.</div>':'');
+  $('adj')?.addEventListener('change',compare);
+
+  results=[];others=[];
+  for(const id of new Set([...A.lines.keys(),...B.lines.keys()])){
+    const x=A.lines.get(id),y=B.lines.get(id);
+    const ma=new Map([...(x?.m||[])].map(([o,n])=>[o,n*fA])),mb=y?.m||new Map();
+    const ords=[...new Set([...ma.keys(),...mb.keys()])].sort((p,q)=>p-q);
+    const sum=m=>[...m.values()].reduce((s,n)=>s+n,0),sa=sum(ma),sb=sum(mb);
+    const info=(y||x).info;
+    const changed=!x||!y||ords.some(o=>Math.abs((ma.get(o)||0)-(mb.get(o)||0))>1);
+    if(x&&y)for(const k of new Set([...Object.keys(x.info),...Object.keys(y.info)]))if(normInfo(x.info[k])!==normInfo(y.info[k]))others.push({tarea:info['Tarea Producción']||id,id,k,a:x.info[k],b:y.info[k]});
+    const tags=[];let shift=0;
+    if(changed){
+      if(!x)tags.push('Nueva');else if(!y)tags.push('Eliminada');else{
+        if(Math.abs(sb-sa)>1)tags.push('Monto');
+        // corrimiento: diferencia del mes promedio ponderado por monto (en meses reales)
+        const center=m=>{let w=0,t=0;for(const [o,n] of m){w+=Math.abs(n);t+=Math.abs(n)*o}return w?t/w:null};
+        const ca=center(ma),cb=center(mb);
+        if(ca!=null&&cb!=null){shift=cb-ca;if(shift>.05)tags.push('Posterga');else if(shift<-.05)tags.push('Adelanta')}
+        if(!tags.length)tags.push('Redistribuye');
+      }
+    }
+    const period=m=>{const u=[...m].filter(([,n])=>Math.abs(n)>=.5).map(([o])=>o).sort((p,q)=>p-q);return u.length?{t:u.length>1?ordLabel(u[0])+' a '+ordLabel(u.at(-1)):ordLabel(u[0]),o:u[0]}:{t:'sin inversión',o:1e9}};
+    const pa=period(ma),pb=period(mb);
+    results.push({id,tags,changed,shift,info,ma,mb,obra:String(info['Denominación de Orden (SAP)']||''),tarea:String(info['Tarea Producción']||''),cuenta:String(info['Cuentas de bienes de cambio (SAP)']||''),pa:pa.t,pao:pa.o,pb:pb.t,pbo:pb.o,sa,sb,d:sb-sa});
+  }
+  page=0;render();
+}
+function inScope(r){
+  const p=$('fp').value,o=$('fo').value,a=$('fa').value;
+  return (!p||String(r.info['Provincia']??'').trim()===p)&&(!o||r.obra.trim()===o)&&(!a||String(r.info['Área']??'').trim()===a);
+}
+function render(){
+  const scope=results.filter(inScope),ch=scope.filter(r=>r.changed);
+  const ta=scope.reduce((s,r)=>s+r.sa,0),tb=scope.reduce((s,r)=>s+r.sb,0),d=tb-ta;
+  const by=t=>ch.filter(r=>r.tags.includes(t));
+  const post=by('Posterga'),adel=by('Adelanta');
+  const la=dmy($('a').value),lb=dmy($('b').value);
+  $('find').textContent=ch.length?`Entre ${la} y ${lb} cambiaron ${ch.length.toLocaleString('es-AR')} líneas: el plan ${Math.abs(d)<1?'mantiene su total':d>0?'sube '+short(d):'baja '+short(-d)} y ${post.length} líneas se postergan.`:`Entre ${la} y ${lb} no hay cambios en las líneas filtradas.`;
+  const pct=ta?(d/ta*100).toLocaleString('es-AR',{maximumFractionDigits:1})+' %':'—';
+  $('kpis').innerHTML=[
+    ['Versión anterior · '+la,short(ta),money(ta)],
+    ['Versión nueva · '+lb,short(tb),money(tb)],
+    ['Diferencia',(d>0?'+':'')+short(d),pct+' sobre la anterior'],
+    ['Líneas con cambios',ch.length.toLocaleString('es-AR'),'de '+scope.length.toLocaleString('es-AR')+' líneas']
+  ].map(k=>`<div class="kpi"><span>${esc(k[0])}</span><b>${esc(k[1])}</b><em>${esc(k[2])}</em></div>`).join('');
+  // por año
+  const ya={},yb={};
+  for(const r of scope){for(const [o,n] of r.ma){const y=Math.floor(o/12);ya[y]=(ya[y]||0)+n}for(const [o,n] of r.mb){const y=Math.floor(o/12);yb[y]=(yb[y]||0)+n}}
+  const yrs=[...new Set([...Object.keys(ya),...Object.keys(yb)])].map(Number).filter(y=>Math.abs(ya[y]||0)>=1||Math.abs(yb[y]||0)>=1).sort();
+  const mx=Math.max(1,...yrs.map(y=>Math.max(Math.abs(ya[y]||0),Math.abs(yb[y]||0))));
+  $('years').innerHTML=yrs.map(y=>{const a=ya[y]||0,b=yb[y]||0,dd=b-a;return `<div class="yr" title="${y}: anterior ${money(a)} · nueva ${money(b)} · diferencia ${signed(dd)}"><b>${y}</b><div class="bars"><div class="bar o" style="width:${Math.abs(a)/mx*100}%"></div><div class="bar n" style="width:${Math.abs(b)/mx*100}%"></div></div><span class="d">${short(b)} <span class="${dd>0?'pos':dd<0?'neg':''}">(${dd>0?'+':''}${Math.abs(dd)<1?'sin cambio':short(dd)})</span></span></div>`}).join('')||'<p class="muted">Sin montos para mostrar.</p>';
+  // chips
+  $('chips').innerHTML=[['','Todas',ch.length,d]].concat(TAGS.map(t=>{const l=by(t);return [t,t,l.length,l.reduce((s,r)=>s+r.d,0)]})).filter(c=>c[2]||c[0]==='').map(c=>`<button type="button" class="chip" data-t="${c[0]}" aria-pressed="${typeF===c[0]}" title="${esc(TAG_HELP[c[0]]||'Todas las líneas con cambios')}">${c[0]?`<span class="badge ${c[0]}" style="margin:0">${c[1]}</span>`:c[1]} <b>${c[2]}</b></button>`).join('');
+  if(typeF&&!by(typeF).length)typeF='';
+  draw();
+  $('othersum').textContent='Otros datos modificados ('+others.filter(o=>{const r=results.find(x=>x.id===o.id);return r&&inScope(r)}).length+'): estado, área, tipo de gasto…';
+  const ot=others.filter(o=>{const r=results.find(x=>x.id===o.id);return r&&inScope(r)});
+  $('other').innerHTML=ot.slice(0,1000).map(o=>`<tr><td>${esc(o.tarea)}<small>${esc(o.id)}</small></td><td>${esc(o.k)}</td><td>${esc(fmtInfo(o.a))}</td><td>${esc(fmtInfo(o.b))}</td></tr>`).join('')+(ot.length>1000?`<tr><td colspan="4" class="muted">Se muestran 1000 de ${ot.length}.</td></tr>`:'')||'<tr><td colspan="4" class="muted">Sin otros cambios.</td></tr>';
+  $('out').hidden=false;
+}
+// vacío y 0 cuentan como lo mismo (p. ej. "Cant Casas DI" pasa de vacío a 0 sin cambio real)
+const normInfo=v=>v==null||v===''||v===0?'':String(v).trim();
+const fmtInfo=v=>v===''||v==null?'(vacío)':v;
+function draw(){
+  const q=$('q').value.trim().toLowerCase();
+  shown=results.filter(r=>r.changed&&inScope(r)&&(!typeF||r.tags.includes(typeF))&&(!q||[r.id,r.obra,r.tarea,r.cuenta].join(' | ').toLowerCase().includes(q)));
+  const val={tag:r=>TAGS.indexOf(r.tags[0])*1e3+r.shift,tarea:r=>r.tarea.toLowerCase(),pa:r=>r.pao,pb:r=>r.pbo,sa:r=>r.sa,sb:r=>r.sb,d:r=>Math.abs(r.d)}[sortK];
+  shown.sort((p,q)=>{const a=val(p),b=val(q);return (a<b?-1:a>b?1:0)*sortDir||Math.abs(q.d)-Math.abs(p.d)});
+  document.querySelectorAll('th[data-k]').forEach(th=>th.toggleAttribute('aria-sort',th.dataset.k===sortK)||th.dataset.k===sortK&&th.setAttribute('aria-sort',sortDir>0?'ascending':'descending'));
+  const pages=Math.max(1,Math.ceil(shown.length/PAGE));page=Math.min(page,pages-1);
+  const rows=shown.slice(page*PAGE,(page+1)*PAGE);
+  const mo=s=>Math.abs(s).toLocaleString('es-AR',{maximumFractionDigits:1})+(Math.abs(s)>=1.05||Math.abs(s)<.95?' meses':' mes');
+  $('tb').innerHTML=rows.map(r=>`<tr><td>${r.tags.map(g=>`<span class="badge ${g}" title="${esc(TAG_HELP[g])}">${g}${g==='Posterga'||g==='Adelanta'?' '+mo(r.shift):''}</span>`).join('')}</td><td>${esc(r.tarea)}<small>${esc(r.obra)}${r.cuenta?' · '+esc(r.cuenta):''}</small><small>${esc(r.id)}</small></td><td>${esc(r.pa)}</td><td>${esc(r.pb)}</td><td class="n">${money(r.sa)}</td><td class="n">${money(r.sb)}</td><td class="n ${r.d>1?'pos':r.d<-1?'neg':''}">${Math.abs(r.d)<1?'—':signed(r.d)}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">No hay líneas para mostrar con estos filtros.</td></tr>';
+  const sd=shown.reduce((s,r)=>s+r.d,0);
+  $('tcount').textContent=shown.length.toLocaleString('es-AR')+' líneas · diferencia de estas líneas: '+signed(sd);
+  $('pager').innerHTML=pages>1?`<button type="button" class="ter" data-p="-1" ${page?'':'disabled'}>Anterior</button><span>Página ${page+1} de ${pages}</span><button type="button" class="ter" data-p="1" ${page<pages-1?'':'disabled'}>Siguiente</button>`:'';
+}
+
+/* ---------- exportar ---------- */
+function tableRows(){
+  const ka=$('a').value,kb=$('b').value;
+  return [['ID','Provincia','Obra','Cuenta','Tarea','Área','Cambio','Meses corridos','Período anterior','Período nuevo','Monto anterior','Monto nuevo','Diferencia'],
+   ...shown.map(r=>[r.id,r.info['Provincia']??'',r.obra,r.cuenta,r.tarea,r.info['Área']??'',r.tags.join(' + '),r.shift.toFixed(1).replace('.',','),r.pa,r.pb,Math.round(r.sa),Math.round(r.sb),Math.round(r.d)])];
+}
+const cell=v=>{let s=String(v??'');if(typeof v!=='number'&&/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(tableRows().map(r=>r.map(v=>String(v).replace(/[\t\n]/g,' ')).join('\t')).join('\n'));$('copy').textContent='Copiada';setTimeout(()=>$('copy').textContent='Copiar tabla',1500)}catch(e){$('copy').textContent='No se pudo copiar'}};
+$('csv').onclick=async()=>{
+  const name='cambios-plan-'+$('a').value+'-vs-'+$('b').value+'.csv',data='\ufeff'+tableRows().map(r=>r.map(cell).join(';')).join('\r\n');
+  const u=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+};
+
+/* ---------- eventos ---------- */
+$('f').onchange=async e=>{
+  const files=[...e.target.files];if(!files.length)return;
+  status('<span class="spin"></span>Leyendo '+files.length+' archivo(s)…');
+  try{
+    const list=[];for(const file of files)list.push({wb:XLSX.read(await file.arrayBuffer(),{sheets:[SHEET,CAC_SHEET]}),name:file.name});
+    loadVersions(list,'Excel cargado a mano · '+files.map(f=>f.name).join(', '));
+    status('Archivo(s) leídos: '+files.map(f=>esc(f.name)).join(', ')+'.');
+  }catch(err){status(esc(err.message),true)}
+  e.target.value='';
+};
+$('a').onchange=$('b').onchange=compare;
+$('fp').onchange=$('fo').onchange=$('fa').onchange=()=>{page=0;render()};
+$('q').oninput=()=>{page=0;draw()};
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;typeF=b.dataset.t;page=0;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));draw()};
+$('pager').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;page+=+b.dataset.p;draw()};
+document.querySelector('thead').onclick=e=>{const th=e.target.closest('th[data-k]');if(!th)return;if(sortK===th.dataset.k)sortDir*=-1;else{sortK=th.dataset.k;sortDir=['tarea','pa','pb','tag'].includes(sortK)?1:-1}draw()};
+$('sp').onclick=()=>readSharePoint(true);
+$('salir').onclick=()=>window.ECI?.salir();
+
+/* ---------- arranque ---------- */
+if(!window.XLSX){status('No se pudo cargar la librería de Excel. Revisá la conexión y recargá la página.',true)}
+else if(MS.clientId){$('sp').disabled=false;status('Tocá "Leer desde SharePoint" o cargá el Excel a mano.');readSharePoint(false)}
+else{$('sp').hidden=true;status('Cargá el Excel (hoja ReportePlanInversion). La lectura directa desde SharePoint se activa cuando Tecnología habilite la conexión con Microsoft.')}
+window.ECI?.listo.then(({usuario})=>{$('usrName').textContent=usuario.nombre});
+}
+</script>
+</body>
+</html>
