@@ -87,6 +87,31 @@ main{padding:24px 0 64px}
 .yr .o{background:var(--old)}.yr .n{background:var(--new)}
 .yr .d{text-align:right;min-width:9em;color:var(--mut)}
 .yr:hover{background:light-dark(#f6f6f6,#33334d);border-radius:8px}
+.where{display:grid;gap:4px;margin-top:16px}
+.wr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:6px 8px;min-height:44px;color:var(--ink);font:inherit;font-weight:400;cursor:pointer}
+.wr:hover,.wr[aria-pressed=true]{background:light-dark(#f6f6f6,#33334d);box-shadow:none}
+.wr .lb{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wr .lb small{display:block;color:var(--mut);font-size:12px}
+.wr .tr{position:relative;height:14px}
+.wr .tr::before{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;border-left:1px solid var(--line)}
+.wr .bp,.wr .bn{position:absolute;top:0;height:14px}
+.wr .bp{left:50%;background:var(--new);border-radius:0 4px 4px 0}
+.wr .bn{right:50%;background:var(--old);border-radius:4px 0 0 4px}
+.wr .vl{font-size:13px;font-variant-numeric:tabular-nums;text-align:right;min-width:8.5em}
+.wr.one .tr::before{left:0}.wr.one .bp{left:0}
+@media(max-width:600px){.wr{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.wr .lb{grid-column:1/-1;white-space:normal}}
+td.per{white-space:nowrap}
+.chart{position:relative;margin-top:8px}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart .ax{font-size:11px;fill:var(--mut)}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .lo{fill:none;stroke:var(--old);stroke-width:2}
+.chart .ln{fill:none;stroke:var(--new);stroke-width:2.5}
+.chart .dp{fill:var(--new)}.chart .dn{fill:var(--old)}
+.chart .xh{stroke:var(--mut);stroke-dasharray:3 3}
+.tip{position:absolute;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--sh2);border-radius:8px;padding:8px 12px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;z-index:2}
+.tip b{display:block;margin-bottom:4px}
+.tip i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
 .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
 .filters label{flex:1 1 180px}
 .filters select,.filters input{width:100%}
@@ -150,7 +175,31 @@ footer{color:var(--mut);font-size:12px;padding:24px 0}
    <label>Obra (orden SAP)<select id="fo"></select></label>
    <label>Área<select id="fa"></select></label>
   </div>
-  <p class="muted" style="margin-top:8px">Estos filtros cambian los totales, el gráfico y la tabla.</p>
+  <div class="chips" id="chips" aria-label="Tipo de cambio"></div>
+  <p class="muted" style="margin-top:8px">Los filtros y el tipo de cambio se aplican a los gráficos y a la tabla. Los totales de arriba usan solo provincia, obra y área.</p>
+ </div>
+
+ <div class="card">
+  <h2>Dónde están los cambios</h2>
+  <div class="filters" style="margin-top:16px">
+   <label>Agrupar por<select id="gby"><option value="obra">Obra</option><option value="Área">Área</option><option value="Provincia">Provincia</option><option value="Tipo de Gasto">Tipo de gasto</option><option value="cuenta">Cuenta</option><option value="tag">Tipo de cambio</option></select></label>
+   <label>Medir<select id="gm"><option value="d">Diferencia de monto</option><option value="mv">Monto que cambia de mes</option><option value="n">Cantidad de líneas</option></select></label>
+  </div>
+  <div class="legend" id="wleg"></div>
+  <div class="where" id="where"></div>
+  <p class="muted" id="wnote" style="margin-top:8px"></p>
+ </div>
+
+ <div class="card">
+  <h2>Curva mensual</h2>
+  <div class="filters" style="margin-top:16px">
+   <label>Desde<select id="y0"></select></label>
+   <label>Hasta<select id="y1"></select></label>
+   <label>Ver<select id="cm"><option value="m">Mes a mes</option><option value="c">Acumulado</option></select></label>
+  </div>
+  <div class="legend"><span><i style="background:var(--old)"></i>Versión anterior</span><span><i style="background:var(--new)"></i>Versión nueva</span></div>
+  <div class="chart" id="curve"><svg id="csvg" role="img" aria-label="Curva mensual de inversión, versión anterior y nueva"></svg><div class="tip" id="tip" hidden></div></div>
+  <p class="muted" id="cnote"></p>
  </div>
 
  <div class="card">
@@ -161,7 +210,6 @@ footer{color:var(--mut);font-size:12px;padding:24px 0}
 
  <div class="card">
   <h2>Líneas con cambios</h2>
-  <div class="chips" id="chips"></div>
   <div class="filters" style="margin-top:16px">
    <label>Buscar obra, tarea, cuenta o ID<input id="q" type="search" autocomplete="off"></label>
    <div class="row"><button id="csv" type="button" class="sec">Descargar CSV</button><button id="copy" type="button" class="ter">Copiar tabla</button></div>
@@ -409,6 +457,68 @@ function render(){
 // vacío y 0 cuentan como lo mismo (p. ej. "Cant Casas DI" pasa de vacío a 0 sin cambio real)
 const normInfo=v=>v==null||v===''||v===0?'':String(v).trim();
 const fmtInfo=v=>v===''||v==null?'(vacío)':v;
+/* ---------- gráficos ---------- */
+function chartLines(){return results.filter(r=>inScope(r)&&(!typeF||r.tags.includes(typeF)))}
+// "Monto que cambia de mes": la mitad de la suma de las diferencias absolutas mes a mes, sin contar el cambio de total
+const moved=r=>{let t=0;for(const o of new Set([...r.ma.keys(),...r.mb.keys()]))t+=Math.abs((r.mb.get(o)||0)-(r.ma.get(o)||0));return Math.max(0,(t-Math.abs(r.d))/2)};
+function drawWhere(){
+  const by=$('gby').value,m=$('gm').value;
+  const key=r=>by==='obra'?r.obra.trim():by==='cuenta'?r.cuenta.trim():by==='tag'?r.tags[0]:String(r.info[by]??'').trim();
+  const g=new Map();
+  for(const r of chartLines()){if(!r.changed)continue;const k=key(r)||'(sin dato)';const x=g.get(k)||{k,d:0,mv:0,n:0,sa:0,sb:0};x.d+=r.d;x.mv+=moved(r);x.n++;x.sa+=r.sa;x.sb+=r.sb;g.set(k,x)}
+  const val=x=>x[m];
+  const rows=[...g.values()].filter(x=>Math.abs(val(x))>=1).sort((p,q)=>Math.abs(val(q))-Math.abs(val(p)));
+  const top=rows.slice(0,15),mx=Math.max(1,...top.map(x=>Math.abs(val(x)))),one=m!=='d'||top.every(x=>x.d>=0);
+  const fmt=x=>m==='n'?x.n+' líneas':m==='mv'?short(x.mv):(x.d>0?'+':'')+short(x.d);
+  const filt={obra:'fo','Área':'fa',Provincia:'fp'}[by];
+  const cur=filt?$(filt).value:'';
+  $('wleg').innerHTML=m==='d'?'<span><i style="background:var(--new)"></i>Sube en la versión nueva</span><span><i style="background:var(--old)"></i>Baja en la versión nueva</span>':'';
+  $('where').innerHTML=top.map(x=>{const v=val(x),w=Math.abs(v)/mx*(one?100:50);
+    return `<button type="button" class="wr${one?' one':''}" data-k="${esc(x.k)}" aria-pressed="${cur===x.k}" title="${esc(x.k)}: anterior ${money(x.sa)} · nueva ${money(x.sb)} · diferencia ${signed(x.d)} · ${x.n} líneas"><span class="lb">${esc(x.k)}<small>${x.n} líneas · ${short(x.sa)} → ${short(x.sb)}</small></span><span class="tr"><span class="${v<0&&!one?'bn':'bp'}" style="width:${w}%"></span></span><span class="vl">${esc(fmt(x))}</span></button>`}).join('')||'<p class="muted">No hay cambios para mostrar con estos filtros.</p>';
+  $('wnote').textContent=(rows.length>15?`Se muestran los 15 grupos con más ${m==='n'?'líneas':'monto'} de ${rows.length}. `:'')+(filt?'Tocá una barra para filtrar por ese valor; tocala de nuevo para sacar el filtro.':by==='tag'?'Tocá una barra para filtrar por ese tipo de cambio.':'');
+}
+let curveData=null;
+function drawCurve(){
+  const ma=new Map(),mb=new Map();
+  for(const r of chartLines()){for(const [o,n] of r.ma)ma.set(o,(ma.get(o)||0)+n);for(const [o,n] of r.mb)mb.set(o,(mb.get(o)||0)+n)}
+  const all=[...new Set([...ma.keys(),...mb.keys()])].filter(o=>Math.abs(ma.get(o)||0)>=1||Math.abs(mb.get(o)||0)>=1).sort((p,q)=>p-q);
+  const svg=$('csvg');
+  if(!all.length){svg.innerHTML='';svg.setAttribute('height',40);$('cnote').textContent='Sin montos para mostrar.';curveData=null;return}
+  const years=[...new Set(all.map(o=>Math.floor(o/12)))];
+  const keep=(id,def)=>{const el=$(id),v=+el.value;el.innerHTML=years.map(y=>`<option>${y}</option>`).join('');el.value=years.includes(v)?v:def};
+  const nowY=new Date().getFullYear();
+  keep('y0',years.includes(nowY)?nowY:years[0]);keep('y1',years.at(-1));
+  let y0=+$('y0').value,y1=+$('y1').value;if(y1<y0)[y0,y1]=[y1,y0];
+  const xs=[];for(let o=y0*12;o<=y1*12+11;o++)xs.push(o);
+  const cum=$('cm').value==='c';let ca=0,cb=0;
+  const pts=xs.map(o=>{const a=ma.get(o)||0,b=mb.get(o)||0;ca+=a;cb+=b;return {o,a:cum?ca:a,b:cum?cb:b,d:b-a}});
+  curveData=pts;
+  const W=Math.max(300,svg.clientWidth||600),H1=220,H2=90,gap=28,L=64,R=8,T=8,H=T+H1+gap+H2+22;
+  svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const x=i=>L+(pts.length<2?0:i*(W-L-R)/(pts.length-1));
+  const top=Math.max(1,...pts.map(p=>Math.max(p.a,p.b))),bot=Math.min(0,...pts.map(p=>Math.min(p.a,p.b)));
+  const y=v=>T+H1-(v-bot)/(top-bot)*H1;
+  const dm=Math.max(1,...pts.map(p=>Math.abs(p.d))),y2m=T+H1+gap+H2/2,y2=v=>y2m-v/dm*(H2/2-2);
+  const tk=n=>{const s=[];for(let i=0;i<=n;i++)s.push(bot+(top-bot)*i/n);return s};
+  const path=k=>pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p[k]).toFixed(1)).join('');
+  const bw=Math.max(1,(W-L-R)/pts.length-2);
+  let h=tk(4).map(v=>`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L-6}" y="${y(v)+4}" text-anchor="end">${esc(short(v).replace('$ ',''))}</text>`).join('');
+  h+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y2m}" y2="${y2m}"/><text class="ax" x="${L-6}" y="${y2(dm)+8}" text-anchor="end">+${esc(short(dm).replace('$ ',''))}</text><text class="ax" x="${L-6}" y="${y2(-dm)}" text-anchor="end">−${esc(short(dm).replace('$ ',''))}</text><text class="ax" x="${L}" y="${T+H1+gap-8}">Diferencia por mes (nueva − anterior)</text>`;
+  pts.forEach((p,i)=>{if(Math.abs(p.d)<1)return;const yy=y2(p.d);h+=`<rect class="${p.d>0?'dp':'dn'}" x="${(x(i)-bw/2).toFixed(1)}" width="${bw.toFixed(1)}" y="${Math.min(yy,y2m).toFixed(1)}" height="${Math.max(1,Math.abs(yy-y2m)).toFixed(1)}" rx="1"/>`});
+  const step=Math.max(1,Math.ceil((y1-y0+1)*44/(W-L-R)));
+  pts.forEach((p,i)=>{if((p.o%12===0&&(Math.floor(p.o/12)-y0)%step===0)||(i===0&&p.o%12)){h+=`<text class="ax" x="${x(i)}" y="${H-4}" text-anchor="${i===0?'start':'middle'}">${p.o%12===0?Math.floor(p.o/12):esc(ordLabel(p.o))}</text>`}});
+  h+=`<path class="lo" d="${path('a')}"/><path class="ln" d="${path('b')}"/><line class="xh" id="xh" y1="${T}" y2="${H-18}" visibility="hidden"/><rect id="hit" x="${L}" y="0" width="${W-L-R}" height="${H}" fill="transparent"/>`;
+  svg.innerHTML=h;
+  const big=pts.filter(p=>Math.abs(p.d)>=1).sort((p,q)=>Math.abs(q.d)-Math.abs(p.d))[0];
+  $('cnote').textContent=big?`El mayor cambio del período está en ${ordLabel(big.o)}: ${signed(big.d)}.`:'No hay diferencias en el período elegido.';
+  const hit=$('hit'),xh=$('xh'),tip=$('tip');
+  hit.onpointermove=e=>{const bx=svg.getBoundingClientRect(),px=(e.clientX-bx.left)*W/bx.width;const i=Math.max(0,Math.min(pts.length-1,Math.round((px-L)/((W-L-R)/Math.max(1,pts.length-1)))));const p=pts[i];
+    xh.setAttribute('x1',x(i));xh.setAttribute('x2',x(i));xh.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${esc(ordLabel(p.o))}${cum?' (acumulado)':''}</b><div><i style="background:var(--old)"></i>Anterior ${money(p.a)}</div><div><i style="background:var(--new)"></i>Nueva ${money(p.b)}</div><div>Diferencia del mes ${signed(p.d)}</div>`;tip.hidden=false;
+    const tx=x(i)*bx.width/W;tip.style.left=Math.min(bx.width-tip.offsetWidth,Math.max(0,tx+12-(tx>bx.width/2?tip.offsetWidth+24:0)))+'px';tip.style.top='8px'};
+  hit.onpointerleave=()=>{xh.setAttribute('visibility','hidden');tip.hidden=true};
+}
+function drawCharts(){drawWhere();drawCurve()}
 function draw(){
   const q=$('q').value.trim().toLowerCase();
   shown=results.filter(r=>r.changed&&inScope(r)&&(!typeF||r.tags.includes(typeF))&&(!q||[r.id,r.obra,r.tarea,r.cuenta].join(' | ').toLowerCase().includes(q)));
@@ -418,8 +528,9 @@ function draw(){
   const pages=Math.max(1,Math.ceil(shown.length/PAGE));page=Math.min(page,pages-1);
   const rows=shown.slice(page*PAGE,(page+1)*PAGE);
   const mo=s=>Math.abs(s).toLocaleString('es-AR',{maximumFractionDigits:1})+(Math.abs(s)>=1.05||Math.abs(s)<.95?' meses':' mes');
-  $('tb').innerHTML=rows.map(r=>`<tr><td>${r.tags.map(g=>`<span class="badge ${g}" title="${esc(TAG_HELP[g])}">${g}${g==='Posterga'||g==='Adelanta'?' '+mo(r.shift):''}</span>`).join('')}</td><td>${esc(r.tarea)}<small>${esc(r.obra)}${r.cuenta?' · '+esc(r.cuenta):''}</small><small>${esc(r.id)}</small></td><td>${esc(r.pa)}</td><td>${esc(r.pb)}</td><td class="n">${money(r.sa)}</td><td class="n">${money(r.sb)}</td><td class="n ${r.d>1?'pos':r.d<-1?'neg':''}">${Math.abs(r.d)<1?'—':signed(r.d)}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">No hay líneas para mostrar con estos filtros.</td></tr>';
+  $('tb').innerHTML=rows.map(r=>`<tr><td>${r.tags.map(g=>`<span class="badge ${g}" title="${esc(TAG_HELP[g])}">${g}${g==='Posterga'||g==='Adelanta'?' '+mo(r.shift):''}</span>`).join('')}</td><td>${esc(r.tarea)}<small>${esc(r.obra)}${r.cuenta?' · '+esc(r.cuenta):''}</small><small>${esc(r.id)}</small></td><td class="per">${esc(r.pa)}</td><td class="per">${esc(r.pb)}</td><td class="n">${money(r.sa)}</td><td class="n">${money(r.sb)}</td><td class="n ${r.d>1?'pos':r.d<-1?'neg':''}">${Math.abs(r.d)<1?'—':signed(r.d)}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">No hay líneas para mostrar con estos filtros.</td></tr>';
   const sd=shown.reduce((s,r)=>s+r.d,0);
+  drawCharts();
   $('tcount').textContent=shown.length.toLocaleString('es-AR')+' líneas · diferencia de estas líneas: '+signed(sd);
   $('pager').innerHTML=pages>1?`<button type="button" class="ter" data-p="-1" ${page?'':'disabled'}>Anterior</button><span>Página ${page+1} de ${pages}</span><button type="button" class="ter" data-p="1" ${page<pages-1?'':'disabled'}>Siguiente</button>`:'';
 }
@@ -451,6 +562,12 @@ $('f').onchange=async e=>{
 $('a').onchange=$('b').onchange=compare;
 $('fp').onchange=$('fo').onchange=$('fa').onchange=()=>{page=0;render()};
 $('q').oninput=()=>{page=0;draw()};
+$('gby').onchange=$('gm').onchange=drawWhere;
+$('y0').onchange=$('y1').onchange=$('cm').onchange=drawCurve;
+const ro=new ResizeObserver(()=>curveData&&drawCurve());ro.observe($('curve'));
+$('where').onclick=e=>{const b=e.target.closest('.wr');if(!b)return;const by=$('gby').value,k=b.dataset.k;
+  if(by==='tag'){typeF=typeF===k?'':k;page=0;render();return}
+  const id={obra:'fo','Área':'fa',Provincia:'fp'}[by];if(!id)return;const el=$(id);el.value=el.value===k?'':k;page=0;render()};
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;typeF=b.dataset.t;page=0;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));draw()};
 $('pager').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;page+=+b.dataset.p;draw()};
 document.querySelector('thead').onclick=e=>{const th=e.target.closest('th[data-k]');if(!th)return;if(sortK===th.dataset.k)sortDir*=-1;else{sortK=th.dataset.k;sortDir=['tarea','pa','pb','tag'].includes(sortK)?1:-1}draw()};

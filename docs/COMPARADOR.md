@@ -2,7 +2,7 @@
 
 Página: https://mmmsa221.github.io/comparador/ · Código de permiso: `comparador` (ver `sql/030_comparador.sql`).
 
-Compara dos versiones del plan de inversión (columna "Mes de Analisis" de la hoja `ReportePlanInversion`) y muestra las líneas que se postergan, adelantan, cambian de monto, se redistribuyen, aparecen o se eliminan. Si el libro trae la hoja `CAC`, avisa cuando las versiones están a distinto CAC y ofrece ajustar la anterior.
+Compara dos versiones del plan de inversión (columna "Mes de Analisis" de la hoja `ReportePlanInversion`) y muestra las líneas que se postergan, adelantan, cambian de monto, se redistribuyen, aparecen o se eliminan. Tiene dos gráficos: "Dónde están los cambios" (agrupado por obra, área, provincia, tipo de gasto, cuenta o tipo de cambio; se toca una barra para filtrar) y la curva mensual anterior vs. nueva con la diferencia de cada mes. Si el libro trae la hoja `CAC`, avisa cuando las versiones están a distinto CAC y ofrece ajustar la anterior.
 
 ## De dónde salen los datos
 
