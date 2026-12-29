@@ -111,20 +111,20 @@ body.fuera .plano text{display:none}
    herr: código de permiso. Cada usuario ve solo las herramientas de sus grupos (app_metadata.herramientas,
    calculado por sql/010_grupos.sql). Ver docs/ACCESOS.md para sumar una herramienta o un grupo. */
 const HERRAMIENTAS = [
-  { letra: 'A', herr: 'cabida', nombre: 'Análisis de Cabida', area: 'Planeamiento, Córdoba y Salta',
-    desc: 'Normativa de cada lote, cabida máxima en m², cocheras y aprobaciones, y la cartera de lotes en análisis.', url: '/AnalisisCabida/' },
-  { letra: 'B', herr: 'simulador', nombre: 'Simulación de Plan de Inversión', area: 'Finanzas e inversiones',
-    desc: 'Escenarios del plan de inversión de obras: mové obras en el tiempo y compará contra la base de Planner.', url: '/simulador/' },
-  { letra: 'C', herr: 'licitaciones', nombre: 'Licitaciones', area: 'Abastecimiento Estratégico (Compras)',
-    desc: 'Estado de cada licitación de Abastecimiento Estratégico: plazos, etapas, cambios de la semana e histórico.', url: '/licitaciones/' },
-  { letra: 'D', herr: 'loteos', nombre: 'Tablero de Loteos Natania 360', area: 'Loteos Natania',
+  { letra: 'A', herr: 'seguimiento', nombre: 'Seguimiento de Pipelines', area: 'Planificación de Producción',
+    desc: 'Cómo cambian los cronogramas de Pipeline, foto a foto: obras que corren su final, compromisos con clientes e incumplimientos.', url: '/seguimiento/' },
+  { letra: 'B', herr: 'loteos', nombre: 'Tablero de Loteos Natania 360', area: 'Loteos Natania',
     desc: 'Stock de lotes, infraestructura y avance de cada emprendimiento.', url: 'https://mmmsa221.github.io/Ecipsa-Loteos/', nota: 'Tiene su propio ingreso' },
-  { letra: 'E', herr: 'entregas', nombre: 'Entregas de viviendas Natania', area: 'Producción y Comercial',
+  { letra: 'C', herr: 'entregas', nombre: 'Entregas de viviendas Natania', area: 'Producción y Comercial',
     desc: 'Fechas de entrega planificadas de casas y casas futuras: reporte por emprendimiento y etapa, viviendas comprometidas año a año y cambios entre cada actualización de Dynamics.', url: '/entregas/' },
-  { letra: 'F', herr: 'comparador', nombre: 'Comparador de Plan de Inversión', area: 'Planificación de Producción',
+  { letra: 'D', herr: 'comparador', nombre: 'Comparador de Plan de Inversión', area: 'Planificación de Producción',
     desc: 'Compará dos versiones del plan de inversión: qué líneas se postergan, se adelantan, cambian de monto, aparecen o se eliminan, con totales por año.', url: '/comparador/' },
-  { letra: 'G', herr: 'seguimiento', nombre: 'Seguimiento de Pipelines', area: 'Planificación de Producción',
-    desc: 'Cómo cambian los cronogramas de Pipeline, foto a foto: obras que corren su final, compromisos con clientes e incumplimientos.', url: '/seguimiento/' }
+  { letra: 'E', herr: 'simulador', nombre: 'Simulación de Plan de Inversión', area: 'Finanzas e inversiones',
+    desc: 'Escenarios del plan de inversión de obras: mové obras en el tiempo y compará contra la base de Planner.', url: '/simulador/' },
+  { letra: 'F', herr: 'licitaciones', nombre: 'Licitaciones', area: 'Abastecimiento Estratégico (Compras)',
+    desc: 'Estado de cada licitación de Abastecimiento Estratégico: plazos, etapas, cambios de la semana e histórico.', url: '/licitaciones/' },
+  { letra: 'G', herr: 'cabida', nombre: 'Análisis de Cabida', area: 'Planeamiento, Córdoba y Salta',
+    desc: 'Normativa de cada lote, cabida máxima en m², cocheras y aprobaciones, y la cartera de lotes en análisis.', url: '/AnalisisCabida/' }
 ];
 const NOMBRES = { cabida: 'Análisis de Cabida', simulador: 'Simulación de Plan de Inversión', licitaciones: 'Estado de Licitaciones', loteos: 'Tablero de Loteos Natania 360', entregas: 'Entregas de viviendas Natania', comparador: 'Comparador de Plan de Inversión', seguimiento: 'Seguimiento de Pipelines' };
 
