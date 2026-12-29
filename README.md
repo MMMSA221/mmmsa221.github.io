@@ -39,6 +39,7 @@ Todo se publica con GitHub Pages bajo el mismo dominio, así que todas las pági
 | `sql/031_comparador_base.sql` | Bucket privado `comparador` en Supabase Storage: guarda el último Excel base para que el comparador abra con datos. |
 | `sql/040_seguimiento.sql` | Alta de Seguimiento de Pipelines para el grupo `produccion` y su bucket privado `seguimiento`. |
 | `sql/041_seguimiento_edicion.sql` | Cambios de nivel, motivos y líneas base de Seguimiento. Escriben solo los editores habilitados. |
+| `sql/042_seguimiento_robot.sql` | Permite que la cuenta robot reemplace solo los archivos de Seguimiento, para la carga automática de los lunes. |
 | `comparador/` | Comparador de versiones del plan de inversión (hoja ReportePlanInversion). No guarda datos en el repo: el Excel se carga en el navegador o se lee de SharePoint. |
 | `docs/COMPARADOR.md` | Cómo se usa el comparador y cómo activar la lectura directa desde SharePoint. |
 | `seguimiento/` | Cambios de fechas entre fotos de Pipeline. Consulta para el grupo; los editores habilitados cambian niveles, cargan motivos y guardan líneas base. Los datos (6 archivos `.json`) se cargan en el bucket privado `seguimiento`, nunca en este repo. |
