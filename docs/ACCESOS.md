@@ -16,7 +16,7 @@ Todo se administra en Supabase (proyecto de Herramientas) → **SQL Editor**. La
 
 | Grupo | Quiénes | Ve |
 |---|---|---|
-| `produccion` | Proyecto, gestiones, obra, planificación y costos | Cabida, Simulador, Licitaciones, Loteos, Entregas, Comparador |
+| `produccion` | Proyecto, gestiones, obra, planificación y costos | Cabida, Simulador, Licitaciones, Loteos, Entregas, Comparador, Seguimiento de Pipelines |
 | `comercial` | Administración, comercial, Natania Directa, pre entrega | Loteos, Entregas |
 | `proyeccion` | Proyección de inversiones | Simulador, Comparador |
 
